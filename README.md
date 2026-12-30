@@ -1,72 +1,77 @@
-<img src="public/icon-192.png" alt="R.E.N.T icon" width="96">
+<img src="public/icon-192.png" alt="R.E.N.T 圖示" width="96">
 
-# R.E.N.T
+# R.E.N.T 套房管理系統
 
 **R**ental **E**state, **N**otes & **T**enants
 
-English | [繁體中文](README.zh-TW.md)
+繁體中文 | [English](README.en.md)
 
-Manage rental rooms from your phone or computer: contracts, electricity meters, monthly bills, repairs and reminders. It runs on your own free Cloudflare account, so there is no monthly fee and nothing to keep switched on at home.
+**免費使用，資料存在你自己的帳號裡。**
 
-The app's interface is in Traditional Chinese and follows how rooms are commonly let in Taiwan, such as meter readings every two months.
+用手機或電腦管理出租套房：合約、電費抄表、每月對帳、維修和提醒。
 
-## What it does
+## 免費
 
-- **Rooms and contracts**: move-in, renewal and move-out, with the deposit, last electricity bill and other items settled for you.
-- **Meters**: enter this period's reading and the usage and amount are calculated. Prints an A4 notice for the building in ten styles.
-- **Monthly bills**: see who has paid and who is short. Payments can be checked against a transfer screenshot, which is read on your own device.
-- **Work orders**: repairs and cleaning, with costs recorded as expenses.
-- **Reminders**: unpaid rent, contracts about to end and meters to read, in the app and by Telegram.
-- **Reports**: monthly income and expenses, arrears and deposits, with CSV export.
-- **Owner view**: a read-only page with occupancy and collection progress.
+- 不收費、沒有月費，也沒有要另外付錢才能用的功能。
+- 用 Cloudflare 和 GitHub 的免費方案就能運作，附網址，不用買主機，家裡的電腦也不用開著。
+- Cloudflare 的免費額度估計可以用到約 2,000 間房（[怎麼算的](docs/manual.zh-TW.md#免費額度可以用到幾間房)）。超過當天額度只會暫停到隔天早上 8 點，不會自動收費。
 
-## Use your own copy
+## 資料自己存
 
-Everyone runs their own copy on a free Cloudflare account. Data, passwords and access tokens stay in your accounts and on your devices; the author cannot see them.
+- 房客資料、登入密碼和權杖都在你自己的帳號裡，作者看不到，也拿不到。
+- 每天可以自動備份到你選的資料夾：iCloud、Google 雲端硬碟、手機或電腦硬碟。
+- 備份檔可以設密碼加密，也能隨時下載全部資料，想搬走就搬走。
+- 要不要更新由你決定。有新版時畫面會列出改了什麼，不按更新就不會動。
 
-When a new version is published here, your app shows what changed and lets you choose whether to update.
+**[開始架設自己的一份](docs/self-hosting.zh-TW.md)** ｜ [使用手冊](docs/manual.zh-TW.md)
 
-**[Set up your own copy](docs/self-hosting.md)**
+## 可以做什麼
 
-## Automatic backup
+- **房間與合約**：入住、續約、退租，押金、最後一期電費和其他款項自動結算。
+- **電費抄表**：輸入本期度數，用電和金額馬上算好；可以印出整棟的 A4 公告單，有 10 種樣式。
+- **每月對帳**：誰繳了、誰沒繳清一目了然；可以用轉帳截圖核對金額，照片只在你自己的裝置上辨識。
+- **工務單**：維修、清潔，費用自動記成支出。
+- **提醒**：欠租、合約快到期、該抄表了，畫面上提醒，也可以用 Telegram 通知。
+- **報表**：每月收支、欠費、押金，可匯出 CSV。
+- **房東模式**：只看出租狀況與收款進度，不能修改。
 
-| Where you use it | How it backs up |
+## 自動備份
+
+| 使用的地方 | 備份方式 |
 | --- | --- |
-| iPhone, iPad | A daily automation in Apple's Shortcuts app saves a backup to the folder you choose, such as iCloud Drive. The steps are on the app's backup page. |
-| Chrome or Edge on a computer | Choose a folder once, on your disk or in iCloud Drive or Google Drive. A backup is saved each day while the app is open. |
-| Chrome on Android | The same, with a folder on the phone. |
-| Windows, in the background | Optional. Install R.E.N.T on the computer, then open `雲端備份設定.cmd`. Backups are made without opening the app. |
+| iPhone、iPad | 用內建的「捷徑」App 每天自動存到你選的資料夾，例如 iCloud 雲碟。步驟在 App 的備份頁。 |
+| 電腦的 Chrome 或 Edge | 選一次資料夾（本機硬碟、iCloud 雲碟或 Google 雲端硬碟），開著時每天存一份。 |
+| Android 的 Chrome | 同上，選手機裡的資料夾。 |
+| Windows 背景備份 | 選用。在電腦安裝 R.E.N.T，再點兩下 `雲端備份設定.cmd`，不用開網頁也會備份。 |
 
-Backup files contain tenants' personal details. You can set a backup password, which encrypts every new backup file (AES-256-GCM). It is off by default, and a forgotten password cannot be recovered.
+備份檔含房客個資。可以設定備份密碼，之後的備份檔都會加密（AES-256-GCM）；預設不加密。忘記密碼就無法還原。
 
-## Local version for Windows
+## Windows 本機版
 
-R.E.N.T can also run on one Windows computer without Cloudflare. Download the ZIP from this page, extract it and open `install-rent.cmd`. It needs [Node.js 22](https://nodejs.org/) and offers to install it.
+不用 Cloudflare 也可以只裝在一台 Windows 電腦上：在這個頁面下載 ZIP，解壓縮後點兩下 `install-rent.cmd`。需要 [Node.js 22](https://nodejs.org/)，沒有的話安裝時會問你要不要裝。
 
-The local version has no sign-in: any device that can reach the computer on port 7878 can use it. To update, open `install-rent.cmd` again; it lists what changed and asks first.
+本機版沒有登入密碼，能連到這台電腦 7878 port 的裝置都能操作。要更新時再點兩下 `install-rent.cmd`，它會列出改了什麼並先問過你。
 
-## Development
+## 開發
 
 ```
 npm install
-npm start                # local version, http://localhost:7878
-npm run cloud:dev        # cloud version on this computer; put APP_PASSWORD=... in .dev.vars
+npm start                # 本機版，http://localhost:7878
+npm run cloud:dev        # 在這台電腦模擬雲端版；先在 .dev.vars 寫 APP_PASSWORD=...
 npm run lint
-npm test                 # local version
-npm run test:cloud       # the same tests against the cloud version
-npm run release -- "What changed"
+npm test                 # 測試本機版
+npm run test:cloud       # 同一套測試跑在雲端版
+npm run release -- "這版改了什麼"
 ```
 
-`npm run release` runs every test and checks all files for private data. Only if everything passes does it raise the version, commit and push. Other people's copies wait until their owners choose to update.
+`npm run release` 會跑完全部測試，並檢查每個檔案有沒有個資。全部通過才會提高版本號、提交並推送。別人的網站要等他自己按更新才會換版。
 
-| Folder | Contents |
+| 資料夾 | 內容 |
 | --- | --- |
-| `core/` | Business rules, API and database schema, shared by both versions |
-| `cloud/` | Cloudflare Worker: sign-in, storage in a SQLite Durable Object, updates and backups |
-| `server.js`, `db.js` | Local version (Express and better-sqlite3) |
-| `public/` | Desktop, phone and owner pages |
-| `scripts/` | Installer helpers, background backup, tests and release |
+| `core/` | 商業邏輯、API 與資料表，兩個版本共用 |
+| `cloud/` | Cloudflare Worker：登入、資料庫（SQLite Durable Object）、更新與備份 |
+| `server.js`、`db.js` | 本機版（Express ＋ better-sqlite3） |
+| `public/` | 電腦、手機與房東模式的畫面 |
+| `scripts/` | 安裝輔助、背景備份、測試與發布 |
 
-More detail, in Chinese: [user manual](docs/manual.zh-TW.md).
-
-Text recognition uses [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0).
+照片文字辨識使用 [Tesseract.js](https://github.com/naptha/tesseract.js)（Apache-2.0）。
