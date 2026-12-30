@@ -1,4 +1,4 @@
-<img src="public/icon-192.png" alt="R.E.N.T icon" width="96">
+<img src="R.E.N.T%20%E5%B0%81%E9%9D%A2%E5%9C%96%20English.png" alt="R.E.N.T, a rental room manager: free to use, and your data stays yours">
 
 # R.E.N.T
 
