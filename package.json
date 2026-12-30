@@ -1,0 +1,28 @@
+{
+  "name": "rent",
+  "version": "1.0.0",
+  "description": "R.E.N.T — Rental Estate, Notes & Tenants（套房管理系統）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build": "node scripts/check-syntax.js",
+    "lint": "node scripts/check-syntax.js",
+    "test": "node scripts/smoke-test.js && node scripts/feature-test.js && node scripts/cloud-backup-test.js && node scripts/release-test.js",
+    "test:cloud": "node scripts/smoke-test.js --cloud && node scripts/feature-test.js --cloud",
+    "cloud:dev": "wrangler dev --port 8788",
+    "cloud:check": "wrangler deploy --dry-run --outdir .wrangler/dry-run",
+    "cloud:usage": "node scripts/cloud-usage-check.js",
+    "cloud:deploy": "wrangler deploy",
+    "stamp": "node scripts/build-id.js",
+    "release": "node scripts/release.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.10.0",
+    "express": "^4.21.2",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "wrangler": "^4.172.1"
+  }
+}

@@ -1,0 +1,88 @@
+# Deploys R.E.N.T to your own Cloudflare account. Repository secrets used:
+#   CLOUDFLARE_API_TOKEN  your Cloudflare token (required)
+#   APP_PASSWORD          the password for signing in to your site, 8 characters or more
+#
+# Forks: nothing is installed until the site's owner asks for it, either with the
+#   Update button in the app or with "Run workflow" here. See docs/self-hosting.md
+# The scheduled check below only asks your own site "was Update pressed?". It never
+#   runs code from the original repository; that happens only after you ask for an update.
+name: Deploy
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '11,26,41,56 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency: deploy
+env:
+  UPSTREAM: jim0204-project/R.E.N.T.-Rental-Estate-Notes-Tenants
+jobs:
+  deploy:
+    if: github.event_name != (github.repository == 'jim0204-project/R.E.N.T.-Rental-Estate-Notes-Tenants' && 'schedule' || 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # GitHub pauses schedules in repositories without activity; keep this one on
+      - if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/enable" || true
+      - id: site
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+        run: |
+          stop() { echo "::error::$1"; exit 1; }
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::notice::CLOUDFLARE_API_TOKEN is not set, nothing to deploy."; exit 0; fi
+          cf() { curl -sS --max-time 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/$1"; }
+          accounts=$(cf accounts | jq -r '.result[]?.id')
+          [ -n "$accounts" ] || stop "The Cloudflare token is not valid or lacks Account Settings: Read. Create it again."
+          [ "$(echo "$accounts" | wc -l)" = 1 ] || stop "This token can manage more than one account. Create one limited to a single account."
+          echo "::add-mask::$accounts"
+          sub=$(cf "accounts/$accounts/workers/subdomain" | jq -r '.result.subdomain // empty')
+          [ -n "$sub" ] || stop "Open Workers & Pages in Cloudflare once and choose a name for your address, then run this again."
+          echo "::add-mask::$sub"
+          site="https://rent.$sub.workers.dev"
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            wanted=$(curl -sS --max-time 30 "$site/api/update-wanted" | jq -r '.wanted' 2>/dev/null || true)
+            if [ "$wanted" != true ]; then echo "No update requested."; exit 0; fi
+          fi
+          if [ -n "$APP_PASSWORD" ]; then
+            [ "${#APP_PASSWORD}" -ge 8 ] || stop "APP_PASSWORD must have at least 8 characters."
+          else
+            has=$(curl -sS --max-time 30 "$site/api/health" | jq -r '.password_set' 2>/dev/null || true)
+            [ "$has" = true ] || stop "Add a repository secret named APP_PASSWORD: the password for signing in to your site."
+          fi
+          echo "account=$accounts" >> "$GITHUB_OUTPUT"
+          echo "go=1" >> "$GITHUB_OUTPUT"
+      # The code always comes from the original repository, so forks never need syncing
+      - if: steps.site.outputs.go
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.UPSTREAM }}
+          ref: main
+          persist-credentials: false
+      - if: steps.site.outputs.go
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - if: steps.site.outputs.go
+        run: npm ci --no-audit --no-fund && npm run lint
+      - if: steps.site.outputs.go
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ steps.site.outputs.account }}
+          APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          args=()
+          if [ "$GITHUB_REPOSITORY" != "$UPSTREAM" ]; then args+=(--var "SITE_REPO:$GITHUB_REPOSITORY"); fi
+          if [ -n "$APP_PASSWORD" ]; then
+            (umask 077; jq -n '{APP_PASSWORD: env.APP_PASSWORD}' > "$RUNNER_TEMP/secrets.json")
+            args+=(--secrets-file "$RUNNER_TEMP/secrets.json")
+          fi
+          npx wrangler deploy "${args[@]}"
+          rm -f "$RUNNER_TEMP/secrets.json"

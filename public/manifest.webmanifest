@@ -1,0 +1,17 @@
+{
+  "name": "R.E.N.T — Rental Estate, Notes & Tenants",
+  "short_name": "R.E.N.T",
+  "description": "房東用的套房管理：抄表、對帳、合約與到期提醒",
+  "lang": "zh-Hant",
+  "start_url": "/m",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff3d8",
+  "theme_color": "#0f766e",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

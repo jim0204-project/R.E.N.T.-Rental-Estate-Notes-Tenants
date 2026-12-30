@@ -1,0 +1,67 @@
+/* 繳費核對（電腦版、手機版共用）。顏色沿用所在頁面的主題變數：手機版 --text / --card…，電腦版 --game-*。 */
+.pc {
+  --pc-text: var(--text, var(--game-text, #17212b));
+  --pc-muted: var(--muted, var(--game-muted, #6b7785));
+  --pc-line: var(--line, var(--game-border, #e3e8ee));
+  --pc-field: var(--card, #0d1529);
+  --pc-primary: var(--primary, var(--game-neon-blue, #0f766e));
+  --pc-green: var(--green, var(--game-green, #15803d));
+  --pc-orange: var(--orange, var(--game-orange, #c2570c));
+  --pc-red: var(--red, var(--game-red, #c62828));
+  --pc-blue: var(--blue, var(--game-blue, #1d5fd0));
+  color: var(--pc-text); display: grid; gap: 16px; text-align: left;
+}
+.pc.pc-dragging { outline: 2px dashed var(--pc-primary); outline-offset: 6px; border-radius: 12px; }
+.pc-section { display: grid; gap: 10px; min-width: 0; }
+.pc-section h3 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pc-section h3 b { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--pc-primary); color: var(--on-primary, #04121b); font-size: 13px; flex: none; }
+.pc-section h3 small { font-weight: 400; font-size: 13px; color: var(--pc-muted); }
+/* 檔案選擇鈕用「看不見但還在」的方式隱藏：有些手機瀏覽器不讓程式去按完全隱藏的檔案欄位。 */
+.pc-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+.pc-section { position: relative; }
+.pc-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.pc-actions .btn { flex: 1 1 140px; }
+.pc-hint, .pc-note { margin: 0; font-size: 13px; line-height: 1.6; color: var(--pc-muted); }
+.pc-input { width: 100%; min-height: 44px; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--pc-line); background: var(--pc-field); color: var(--pc-text); font: inherit; font-size: 16px; }
+.pc-input:focus { outline: none; border-color: var(--pc-primary); }
+textarea.pc-input { resize: vertical; line-height: 1.5; }
+.pc-amount { font-size: 20px; font-weight: 700; }
+.pc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.pc-field { display: grid; gap: 5px; min-width: 0; }
+.pc-field > span { font-size: 13px; font-weight: 700; color: var(--pc-muted); }
+.pc-preview { position: relative; display: flex; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--pc-line); border-radius: 12px; }
+.pc-preview[hidden] { display: none; }
+.pc-preview img { width: 64px; height: 88px; object-fit: cover; border-radius: 8px; flex: none; background: #0002; }
+.pc-progress { flex: 1; min-width: 0; display: grid; gap: 8px; font-size: 14px; padding-right: 30px; }
+.pc-bar { height: 6px; border-radius: 3px; background: var(--pc-line); overflow: hidden; visibility: hidden; }
+.pc-preview.busy .pc-bar { visibility: visible; }
+.pc-bar i { display: block; height: 100%; width: 12%; background: var(--pc-primary); transition: width .25s ease; }
+.pc-remove { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--pc-line); background: transparent; color: var(--pc-muted); font-size: 14px; cursor: pointer; }
+.pc-candidates { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 4px; }
+.pc-chip { min-height: 34px; padding: 4px 12px; border-radius: 17px; border: 1px solid var(--pc-line); background: transparent; color: var(--pc-text); font: inherit; font-size: 14px; cursor: pointer; }
+.pc-chip:hover { border-color: var(--pc-primary); }
+.pc-card { display: grid; gap: 8px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--pc-line); border-left: 6px solid var(--pc-line); }
+.pc-card.pc-idle { color: var(--pc-muted); font-size: 14px; }
+.pc-card.pc-idle .pc-verdict, .pc-card.pc-idle .pc-lines, .pc-card.pc-idle .pc-who { color: var(--pc-text); }
+.pc-card.pc-ok { border-left-color: var(--pc-green); }
+.pc-card.pc-short { border-left-color: var(--pc-orange); }
+.pc-card.pc-over { border-left-color: var(--pc-blue); }
+.pc-who { font-size: 13px; color: var(--pc-muted); }
+.pc-verdict { font-size: 24px; font-weight: 800; line-height: 1.3; }
+.pc-ok .pc-verdict { color: var(--pc-green); }
+.pc-short .pc-verdict { color: var(--pc-orange); }
+.pc-over .pc-verdict { color: var(--pc-blue); }
+.pc-message { font-size: 15px; }
+.pc-lines { display: grid; gap: 4px; padding: 8px 0; border-top: 1px solid var(--pc-line); border-bottom: 1px solid var(--pc-line); }
+.pc-line { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+.pc-line b { font-variant-numeric: tabular-nums; }
+.pc-line.pc-this { margin-top: 4px; padding-top: 6px; border-top: 1px dashed var(--pc-line); }
+.pc-line.pc-after b { font-size: 17px; }
+.pc-breakdown { font-size: 13px; color: var(--pc-muted); margin: -2px 0 2px; }
+.pc-paid { font-size: 13px; color: var(--pc-muted); }
+.pc-record { width: 100%; min-height: 48px; margin-top: 4px; font-size: 16px; }
+.pc-done { padding: 10px 14px; margin-bottom: 10px; border-radius: 12px; border: 1px solid var(--pc-green); color: var(--pc-green); font-weight: 700; font-size: 14px; }
+/* 電腦版的對話框放寬一點 */
+.modal-box:has(.pc) { width: min(760px, calc(100vw - 48px)); }
+.pc-waive { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font-weight: 600; }
+.pc-waive input { flex: none; width: 20px; height: 20px; min-height: 0; margin: 0; }

@@ -1,0 +1,13 @@
+/* 更新通知條與備份頁（電腦版、手機版共用；顏色沿用 pay-check.css 的 --pc-*） */
+.site-bars { position: fixed; z-index: 40; right: 16px; bottom: calc(16px + var(--site-bar-lift, 0px) + env(safe-area-inset-bottom)); width: min(420px, calc(100vw - 32px)); display: grid; gap: 10px; }
+.site-bar { padding: 14px 16px; border-radius: 14px; gap: 0; background: var(--card, var(--game-panel-2, #16233f)); color: var(--pc-text); border: 1px solid var(--pc-line); box-shadow: 0 10px 30px rgb(0 0 0 / .35); font-size: 14px; line-height: 1.6; max-height: 60vh; overflow: auto; }
+body:has(.tabbar) { --site-bar-lift: 66px; }   /* 手機版：不要蓋住下方分頁列 */
+.site-bar p { margin: 0; }
+.site-bar small { opacity: .75; }
+.site-bar ul { margin: 6px 0 0; padding-left: 20px; }
+.site-bar a, .pc-note a { color: inherit; text-decoration: underline; }
+.site-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.site-steps { margin: 0; padding-left: 22px; display: grid; gap: 10px; font-size: 14px; line-height: 1.7; }
+.site-copy { display: block; margin-top: 4px; }
+.site-line { width: 100%; border: 0; border-top: 1px solid var(--pc-line, #8886); margin: 4px 0; }
+.site-password { display: grid; gap: 8px; }

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="R.E.N.T">
+  <meta name="format-detection" content="telephone=no">
+  <title>R.E.N.T</title>
+  <!-- 這台裝置上次選的是房東模式：直接進房東畫面。 -->
+  <script>(function(){try{if(localStorage.getItem('rent_mode')==='landlord')location.replace('/landlord');}catch(e){}})();</script>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/rent.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/mobile.css">
+  <link rel="stylesheet" href="/pay-check.css">
+  <link rel="stylesheet" href="/site-tools.css">
+</head>
+<body>
+  <header class="appbar">
+    <div class="appbar-brand">
+      <img class="appbar-logo" src="/logo-mark.png" alt="" width="36" height="36">
+      <div class="appbar-title">
+        <strong id="appbar-title">R.E.N.T</strong>
+        <span id="appbar-sub"></span>
+      </div>
+    </div>
+    <div class="appbar-actions">
+      <div class="mode-switch" role="group" aria-label="模式切換"><button type="button" class="active" aria-pressed="true">管理者</button><button type="button" data-mode-landlord aria-pressed="false">房東</button></div>
+      <button class="icon-btn" id="btn-refresh" type="button" aria-label="重新整理">↻</button>
+    </div>
+  </header>
+
+  <main id="view" class="view" aria-live="polite"></main>
+
+  <nav class="tabbar" aria-label="主選單">
+    <button type="button" data-tab="home" class="active"><i>🏠</i><span>首頁</span><b class="dot" id="dot-home" hidden></b></button>
+    <button type="button" data-tab="meter"><i>⚡</i><span>抄表</span><b class="dot" id="dot-meter" hidden></b></button>
+    <button type="button" data-tab="billing"><i>💰</i><span>對帳</span></button>
+    <button type="button" data-tab="rooms"><i>🚪</i><span>房間</span></button>
+    <button type="button" data-tab="more"><i>☰</i><span>更多</span></button>
+  </nav>
+
+  <div class="sheet-backdrop" id="sheet" hidden>
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <header class="sheet-head">
+        <button type="button" class="sheet-close" id="sheet-cancel">取消</button>
+        <strong id="sheet-title"></strong>
+        <button type="button" class="sheet-save" id="sheet-save">儲存</button>
+      </header>
+      <div class="sheet-body" id="sheet-body"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+  <script src="/pay-parse.js"></script>
+  <script src="/rent-periods.js"></script>
+  <script src="/move-out.js"></script>
+  <script src="/power-log.js"></script>
+  <script src="/pay-check.js"></script>
+  <script src="/pc-backup.js"></script>
+  <script src="/site-tools.js"></script>
+  <script src="/mobile-pages.js"></script>
+  <script src="/mobile.js"></script>
+</body>
+</html>

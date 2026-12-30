@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>電費公告單｜R.E.N.T</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <style>
+    /* 紙張固定 A4 直式一張；畫面上是同比例的預覽。 */
+    @page { size: A4 portrait; margin: 0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; -webkit-text-size-adjust: 100%; background: #e5e7eb; color: #111; font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; }
+    .tools { max-width: 210mm; margin: 0 auto; padding: 12px; display: grid; gap: 10px; font-size: 15px; }
+    .tools-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .tools select, .tools input, .tools textarea, .tools button, .tools a.btn { font: inherit; padding: 9px 11px; border: 1px solid #9ca3af; border-radius: 8px; background: #fff; color: #111; }
+    .tools select { min-width: 0; flex: 1 1 150px; }
+    .tools button, .tools a.btn { cursor: pointer; text-decoration: none; white-space: nowrap; }
+    .tools button.primary { background: #0f766e; border-color: #0f766e; color: #fff; font-weight: 700; }
+    .tools label { display: grid; gap: 4px; font-weight: 700; }
+    .tools label small { font-weight: 400; color: #4b5563; }
+    .tools .box { display: grid; gap: 6px; }
+    .tools .box > b small { display: block; font-weight: 400; color: #4b5563; }
+    .tools .editor { min-height: 110px; max-height: 60vh; overflow: auto; padding: 10px 12px; border: 1px solid #9ca3af; border-radius: 8px; background: #fff; font-size: 16.5px; font-weight: 700; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
+    .editor:empty::before { content: attr(data-placeholder); color: #9ca3af; font-weight: 400; }
+    .editor img { vertical-align: middle; cursor: pointer; }
+    .editor img.picked { outline: 3px solid #0f766e; outline-offset: 1px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .tools .bar button { min-width: 42px; min-height: 42px; padding: 6px 11px; }
+    .tools .bar button.dot { min-width: 34px; width: 34px; min-height: 34px; padding: 0; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #9ca3af; }
+    .bar label.more { position: relative; display: inline-flex; align-items: center; min-height: 42px; padding: 0 11px; border: 1px solid #9ca3af; border-radius: 8px; background: #fff; font-weight: 400; cursor: pointer; }
+    .tools .bar label.more input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; opacity: 0; cursor: pointer; }
+    .bar.image { padding: 8px 10px; border-radius: 8px; background: #d1fae5; }
+    .tools .bar.image input[type=range] { flex: 1 1 140px; min-width: 0; padding: 0; border: 0; background: transparent; }
+    .bar[hidden] { display: none; }
+    @media (max-width: 600px) { .tools #n-ym { flex-basis: 100%; order: 1; } .tools-row button { flex: 1 1 auto; order: 2; } }
+    .tools .state { color: #0f766e; min-height: 1.4em; }
+    .tools .state.bad { color: #b91c1c; }
+    .tools .warn { color: #b45309; font-weight: 700; }
+    .stage { padding: 0 12px 28px; overflow: hidden; }
+    /* 用等比縮放（不是改版面大小）預覽：手機上框線才不會因為太細而消失。 */
+    .paper { width: calc(210mm * var(--zoom, 1)); height: calc(296mm * var(--zoom, 1)); margin: 0 auto; overflow: hidden; background: #fff; box-shadow: 0 2px 14px rgba(0, 0, 0, .25); }
+    .sheet { width: 210mm; height: 296mm; padding: 8mm; background: #fff; display: flex; flex-direction: column; overflow: hidden; font-weight: 700; text-align: center; transform: scale(var(--zoom, 1)); transform-origin: 0 0; }
+    .n-head { margin: 0; min-height: 13mm; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 4mm; border: .35mm solid #000; border-bottom: 0; line-height: 1.15; padding: 1mm 2mm; }
+    .n-head span { text-wrap: balance; }
+    .n-head img { flex: 0 0 auto; }
+    .n-tables { flex: 0 0 auto; display: flex; }
+    .n-tables table { flex: 1; width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .n-tables table + table { margin-left: -.35mm; }
+    .n-tables th, .n-tables td { border: .35mm solid #000; padding: 0 .5mm; overflow: hidden; white-space: nowrap; line-height: 1; }
+    .n-tables td.curr { background: #ffff00; } /* 本期度數塗黃，房客一眼就看到 */
+    .n-note { flex: 1 1 0; min-height: 0; border: .35mm solid #000; border-top: 0; padding: 3mm 4mm; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .n-note div { width: 100%; max-height: 100%; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.35; }
+    .n-note.left div { text-align: left; }
+    .n-note img { vertical-align: middle; }
+    .n-foot { flex: 0 0 auto; border: .35mm solid #000; border-top: 0; display: flex; align-items: center; justify-content: center; padding: 0 2mm; white-space: nowrap; overflow: hidden; }
+    .n-spacer { flex: 1 1 0; }
+    /* 樣式：第一種（原本格式）就是上面的設定，其他的在下面各自改。每一種的本期度數都保留黃底。 */
+    .sheet { gap: var(--gap, 0mm); }
+    .n-tables col.w { width: auto; }
+    /* 灰底條紋 */
+    .look-zebra .n-head, .look-zebra .n-tables th { background: #d4d4d4; }
+    .look-zebra .n-tables tbody tr:nth-child(even) { background: #efefef; }
+    .look-zebra .n-tables th, .look-zebra .n-tables td { border: .2mm solid #6b7280; }
+    /* 藍色表頭 */
+    .look-blue .n-head, .look-blue .n-foot { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+    .look-blue .n-tables th { background: #dbe4f7; color: #1e3a8a; }
+    .look-blue .n-tables th, .look-blue .n-tables td { border: .25mm solid #1e3a8a; }
+    .look-blue .n-tables tbody tr:nth-child(even) { background: #f1f5fd; }
+    .look-blue .n-note { border-color: #1e3a8a; }
+    /* 綠色橫線：沒有直線 */
+    .look-lines .n-head { border: 0; border-bottom: 1mm solid #15803d; color: #14532d; }
+    .look-lines .n-tables { column-gap: 4mm; }
+    .look-lines .n-tables th { border: 0; border-bottom: .5mm solid #15803d; color: #14532d; }
+    .look-lines .n-tables td { border: 0; border-bottom: .2mm solid #9ca3af; }
+    .look-lines .n-note { border: 0; }
+    .look-lines .n-foot { border: 0; border-top: 1mm solid #15803d; color: #14532d; }
+    /* 橘色圓角 */
+    .look-round .n-head, .look-round .n-foot { border: 0; border-radius: 4mm; background: #c2410c; color: #fff; }
+    .look-round .n-tables { border: .5mm solid #c2410c; border-radius: 4mm; overflow: hidden; }
+    .look-round .n-tables th { border: 0; background: #ffedd5; color: #7c2d12; }
+    .look-round .n-tables td { border: 0; border-top: .2mm solid #fdba74; }
+    .look-round .n-tables table + table { margin-left: 0; border-left: .5mm solid #c2410c; }
+    .look-round .n-note { border: .5mm solid #c2410c; border-radius: 4mm; background: #fff7ed; }
+    /* 黑白強對比 */
+    .look-bold .n-head, .look-bold .n-foot, .look-bold .n-tables th { background: #111; color: #fff; }
+    .look-bold .n-tables th { border-color: #fff; }
+    .look-bold .n-tables td { border: .5mm solid #111; }
+    .look-bold .n-note { border: .5mm solid #111; border-top: 0; }
+    /* 金額特大 */
+    .look-amount .n-tables td { font-weight: 400; }
+    .look-amount .n-tables td.k-room { font-weight: 700; }
+    .look-amount .n-tables td.big { font-size: 1.3em; font-weight: 700; color: #b91c1c; }
+    .look-amount .n-tables th { background: #f3f4f6; }
+    /* 極簡 */
+    .look-simple .n-head { border: 0; justify-content: flex-start; padding: 1mm 0; text-align: left; }
+    .look-simple .n-tables { column-gap: 5mm; }
+    .look-simple .n-tables th { border: 0; border-top: .35mm solid #111; border-bottom: .35mm solid #111; }
+    .look-simple .n-tables td { border: 0; border-bottom: .15mm solid #cbd5e1; font-weight: 400; }
+    .look-simple .n-tables td.k-room, .look-simple .n-tables td.big { font-weight: 700; }
+    .look-simple .n-note { border: 0; padding: 1mm 0; }
+    .look-simple .n-foot { border: 0; border-top: .35mm solid #111; }
+    /* 每戶一格 */
+    .look-cards .n-head, .look-cards .n-foot { border: 0; border-radius: 2mm; background: #334155; color: #fff; }
+    .look-cards .n-note { border: .35mm solid #334155; border-radius: 2mm; }
+    .n-cards { flex: 0 0 auto; display: grid; gap: 2mm; line-height: 1.2; }
+    .n-card { overflow: hidden; padding: 1.2mm 2mm; border: .35mm solid #334155; border-radius: 2mm; display: flex; flex-direction: column; justify-content: space-evenly; }
+    .n-card.empty { border-color: #cbd5e1; }
+    .n-card.words { justify-content: center; white-space: normal; overflow-wrap: anywhere; }
+    .n-card .c-top { font-size: 1.45em; line-height: 1.15; border-bottom: .2mm solid #94a3b8; }
+    .n-card .c-line { display: flex; justify-content: space-between; gap: 1mm; white-space: nowrap; }
+    .n-card .c-line span { font-weight: 400; }
+    .n-card .c-line b.curr { background: #ffff00; padding: 0 .8mm; }
+    .n-card .c-line b.big { color: #b91c1c; }
+    /* 公告在上：表格移到公告下面 */
+    .look-notice .n-head { border: 0; color: #991b1b; }
+    .look-notice .n-note { order: 1; border: 1mm solid #dc2626; border-radius: 2mm; background: #fef2f2; }
+    .look-notice .n-tables, .look-notice .n-spacer { order: 2; }
+    .look-notice .n-tables th { background: #fee2e2; }
+    .look-notice .n-foot { order: 3; border: .35mm solid #000; }
+    /* 選樣式的縮圖 */
+    .looks { display: flex; gap: 10px; overflow-x: auto; padding: 4px 4px 8px; -webkit-overflow-scrolling: touch; }
+    .tools .looks button { flex: 0 0 auto; display: grid; gap: 5px; justify-items: center; padding: 6px; font-size: 14px; }
+    .tools .looks button[aria-pressed=true] { border-color: #0f766e; box-shadow: 0 0 0 2px #0f766e; font-weight: 700; color: #0f766e; }
+    .looks .paper { --zoom: .13; display: block; margin: 0; box-shadow: 0 0 0 1px #d1d5db; pointer-events: none; color: #111; line-height: normal; }
+    .looks .n-text { font-size: 9mm; }
+    @media (min-width: 700px) { .looks { flex-wrap: wrap; overflow: visible; } }
+    .tools details { border: 1px solid #9ca3af; border-radius: 8px; background: #fff; }
+    .tools summary { padding: 11px 12px; cursor: pointer; font-weight: 700; }
+    .tools summary small { display: block; font-weight: 400; color: #4b5563; }
+    .tools details > div { padding: 0 12px 12px; display: grid; gap: 8px; }
+    .tools details details { border-color: #d1d5db; }
+    .pick { display: grid; grid-template-columns: 3.6em minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+    .pick > span { color: #4b5563; font-size: 14px; }
+    .tools .pick select, .tools .pick input { width: 100%; min-width: 0; padding: 8px; }
+    .pick .wide { grid-column: 2 / -1; }
+    .tools .pick button { padding: 8px 11px; }
+    .picture { position: fixed; inset: 0; z-index: 9; background: #111827; overflow: auto; -webkit-overflow-scrolling: touch; }
+    .picture-bar { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; background: #111827; color: #fff; font-size: 15px; }
+    .picture-bar button { font: inherit; padding: 9px 13px; border: 0; border-radius: 8px; background: #0f766e; color: #fff; font-weight: 700; }
+    .picture img { display: block; width: 100%; max-width: 210mm; margin: 0 auto 24px; background: #fff; -webkit-touch-callout: default; }
+    @media print {
+      body { background: #fff; }
+      .tools, .picture { display: none; }
+      .stage { padding: 0; }
+      .paper { width: 210mm; height: 296mm; margin: 0; box-shadow: none; }
+      .sheet { transform: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="tools">
+    <div class="tools-row">
+      <a class="btn" id="n-back" href="/">← 回系統</a>
+      <select id="n-prop" aria-label="房子"></select>
+      <select id="n-ym" aria-label="抄表期間"></select>
+      <button type="button" class="primary" id="n-image">🖼 存成圖片</button>
+      <button type="button" class="primary" id="n-print">🖨 列印／存成 PDF</button>
+    </div>
+    <div class="warn" id="n-warn" hidden></div>
+    <div class="box">
+      <b>樣式<small>點一下就換，每一棟各自記住</small></b>
+      <div class="looks" id="n-looks"></div>
+    </div>
+    <details id="n-table">
+      <summary>表格內容<small>每一欄、每一列要放什麼，用選單挑</small></summary>
+      <div>
+        <div id="n-cols" style="display:grid;gap:7px"></div>
+        <div class="tools-row"><button type="button" id="n-col-add">＋ 加一欄</button><button type="button" id="n-col-reset">恢復原本的欄位</button></div>
+        <details><summary>每一列<small id="n-rows-info"></small></summary><div>
+          <div id="n-rows" style="display:grid;gap:7px"></div>
+          <div class="tools-row"><button type="button" id="n-row-add">＋ 加一列</button><button type="button" id="n-row-reset">恢復原本的列</button></div>
+        </div></details>
+        <button type="button" id="n-all">樣式和欄位套用到每一棟</button>
+      </div>
+    </details>
+    <div class="box">
+      <label>標題名稱<small>印在最上面，例如社區或大樓名稱；不填就用系統裡的房子名稱</small><input id="n-title" maxlength="60" autocomplete="off"></label>
+      <div class="bar" id="title-bar"></div>
+      <div class="bar image" id="title-image" hidden><b>標題圖片</b><input type="range" min="6" max="60" id="title-image-size" aria-label="標題圖片大小"><button type="button" id="title-image-remove">移除圖片</button></div>
+    </div>
+    <div class="box">
+      <b id="n-text-label">公告內容<small>印在表格下方，會自動放大填滿剩下的空間。先選字再按下面的按鈕，只改選到的字；沒選字就改整篇</small></b>
+      <div class="editor" id="n-text" role="textbox" aria-multiline="true" aria-labelledby="n-text-label" data-placeholder="例如：匯款後請截圖傳給管理人、垃圾車時間"></div>
+      <div class="bar" id="note-bar"></div>
+      <div class="bar image" id="note-image" hidden><b>圖片大小</b><input type="range" min="5" max="100" id="note-image-size" aria-label="圖片大小"><button type="button" id="note-image-remove">刪除圖片</button></div>
+    </div>
+    <label>聯絡資訊<small>印在最下面一行，每一棟共用</small><input id="n-contact" maxlength="120" autocomplete="off"></label>
+    <div class="state" id="n-state">改完會自動記住，下一期不用再設定。</div>
+  </div>
+  <div class="stage"><div class="paper"><div class="sheet" id="sheet"></div></div></div>
+  <div class="picture" id="picture" hidden>
+    <div class="picture-bar"><b>長按圖片 →「儲存到照片」</b><span><button type="button" id="p-share" hidden>分享／儲存</button> <button type="button" id="p-close">關閉</button></span></div>
+    <img id="p-img" alt="電費公告單">
+  </div>
+  <script src="/notice-editor.js"></script>
+  <script src="/meter-notice.js"></script>
+</body>
+</html>

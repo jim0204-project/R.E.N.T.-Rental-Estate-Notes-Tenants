@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff3d8">
+  <meta name="robots" content="noindex, nofollow">
+  <title>登入｜R.E.N.T</title>
+  <link rel="icon" href="/rent.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script src="/theme.js"></script>
+  <style>
+    :root { --bg: #fff3d8; --card: #fffaf0; --text: #22324a; --muted: #6b7890; --line: #e6d7b4; --primary: #3d5a80; --danger: #b42318; }
+    :root[data-theme="dark"] { color-scheme: dark; --bg: #10192b; --card: #182338; --text: #eef2f8; --muted: #9aa7bd; --line: #2b3a57; --primary: #6f9bd1; --danger: #ff8a7a; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px 18px; background: var(--bg); color: var(--text); font: 16px/1.6 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+    main { width: 100%; max-width: 360px; text-align: center; }
+    img { width: 96px; height: 96px; display: block; margin: 0 auto 14px; }
+    h1 { margin: 0; font-size: 30px; letter-spacing: .06em; }
+    .sub { margin: 2px 0 26px; color: var(--muted); font-size: 14px; }
+    form { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px 20px; text-align: left; }
+    label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+    input { width: 100%; height: 50px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line); background: transparent; color: var(--text); font: inherit; }
+    input:focus { outline: none; border-color: var(--primary); }
+    button { width: 100%; height: 50px; margin-top: 14px; border: 0; border-radius: 12px; background: var(--primary); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: default; }
+    .msg { min-height: 24px; margin: 12px 0 0; font-size: 14px; color: var(--danger); }
+    .note { margin-top: 18px; font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/logo-mark.png" alt="R.E.N.T logo" width="96" height="96">
+    <h1>R.E.N.T</h1>
+    <p class="sub">Rental Estate, Notes &amp; Tenants</p>
+    <form id="login-form" autocomplete="on">
+      <input type="text" name="username" autocomplete="username" value="R.E.N.T" hidden>
+      <label for="password">登入密碼</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+      <button id="submit" type="submit">登入</button>
+      <p class="msg" id="msg" role="alert"></p>
+    </form>
+    <p class="note" id="note">登入後 30 天內這台裝置不必再輸入密碼。</p>
+  </main>
+  <script>
+    (function () {
+      var form = document.getElementById('login-form');
+      var msg = document.getElementById('msg');
+      var button = document.getElementById('submit');
+      // 登入後回到原本要開的頁面；只接受本站的路徑，避免被帶到別的網站。
+      function destination() {
+        var next = new URLSearchParams(location.search).get('next') || '';
+        if (/^\/(?![\/\\])/.test(next) && next.indexOf('/login') !== 0) return next;
+        return /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(navigator.userAgent) ? '/m' : '/';
+      }
+      fetch('/api/health').then(function (r) { return r.json(); }).then(function (health) {
+        // 電腦版（家裡那台電腦）不需要登入，直接進系統。
+        if (health.platform !== 'cloudflare') { location.replace(destination()); return; }
+        if (!health.password_set) { msg.textContent = '雲端版尚未設定登入密碼，請先依 README 的步驟設定。'; button.disabled = true; return; }
+        return fetch('/api/session').then(function (r) { return r.json(); }).then(function (session) { if (session.authenticated) location.replace(destination()); });
+      }).catch(function () {});
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        msg.textContent = '';
+        button.disabled = true;
+        fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: document.getElementById('password').value }) })
+          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (data) { return { ok: r.ok, data: data }; }); })
+          .then(function (result) {
+            if (result.ok) { location.replace(destination()); return; }
+            msg.textContent = result.data.error || '登入失敗，請再試一次';
+            button.disabled = false;
+            document.getElementById('password').select();
+          })
+          .catch(function () { msg.textContent = '連線失敗，請確認網路後再試'; button.disabled = false; });
+      });
+    })();
+  </script>
+</body>
+</html>

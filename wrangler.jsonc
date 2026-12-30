@@ -1,0 +1,18 @@
+// R.E.N.T 雲端版（Cloudflare Workers 免費方案）的部署設定。
+// 本機模擬：npm run cloud:dev　　部署：npm run cloud:deploy
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rent",
+  "main": "cloud/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // 網頁、圖示等靜態檔：直接由 Cloudflare 回應，不計入每天 10 萬次的請求額度。
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // 資料庫：一個內建 SQLite 的 Durable Object。
+  "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "RentStore" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RentStore"] }],
+  // 每 15 分鐘檢查一次是否到了 Telegram 推播時間。
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "vars": { "TZ_OFFSET_HOURS": "8" },
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,39 @@
+# 相依套件與 Cloudflare 本機模擬資料
+node_modules/
+.wrangler/
+
+# 資料與備份：含房客個資，絕對不要放上 GitHub
+apartment.db
+apartment.db-*
+*.db
+backups/
+rent-backup-*.json
+
+# 密碼與這台電腦專屬的設定
+.dev.vars
+.env
+config.json
+.claude/settings.local.json
+
+# 執行期檔案
+runtime/
+logs/
+
+# 發布（npm run release）會提交所有沒被排除的檔案：
+# 可能含房客資料的試算表、匯出檔、壓縮檔一律不上傳
+*.xlsx
+*.xls
+*.csv
+*.zip
+*.bak
+*.sqlite
+*.sqlite3
+
+# 雲端備份設定（含加密過的密碼）與下載的備份
+/cloud-backup.json
+rent-cloud-*.json
+RENT-備份-*.json
+RENT-backup*.json
+
+# 舊版曾用來放其他房東的登入資訊；已經不用，保留排除以防萬一
+/landlords/

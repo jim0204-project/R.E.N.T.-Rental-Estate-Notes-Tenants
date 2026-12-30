@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="R.E.N.T">
+  <meta name="format-detection" content="telephone=no">
+  <title>R.E.N.T｜房東模式</title>
+  <link rel="manifest" href="/landlord.webmanifest">
+  <link rel="icon" href="/rent.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/landlord.css">
+</head>
+<body>
+  <header class="ll-bar">
+    <div class="ll-brand">
+      <img src="/logo-mark.png" alt="" width="36" height="36">
+      <div class="ll-brand-text"><strong>R.E.N.T</strong><span>房東模式｜只看出租與收款</span></div>
+    </div>
+    <button type="button" class="ll-theme" data-theme-toggle="icon"></button>
+    <div class="mode-switch" role="group" aria-label="模式切換">
+      <button type="button" data-mode="manager" aria-pressed="false">管理者</button>
+      <button type="button" data-mode="landlord" aria-pressed="true" class="active">房東</button>
+    </div>
+  </header>
+
+  <main id="ll" class="ll"><p class="ll-empty">讀取中…</p></main>
+
+  <dialog id="ll-room" class="ll-dialog" aria-label="房間資料"></dialog>
+
+  <script src="/landlord.js"></script>
+</body>
+</html>
