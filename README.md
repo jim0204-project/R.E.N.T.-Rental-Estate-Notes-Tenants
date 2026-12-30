@@ -1,4 +1,4 @@
-<img src="public/icon-192.png" alt="R.E.N.T 圖示" width="96">
+<img src="R.E.N.T%20%E5%B0%81%E9%9D%A2%E5%9C%96.png" alt="R.E.N.T 套房管理系統：免費使用，資料自己存">
 
 # R.E.N.T 套房管理系統
 
