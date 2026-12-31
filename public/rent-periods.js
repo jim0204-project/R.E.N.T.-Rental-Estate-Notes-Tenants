@@ -11,31 +11,31 @@
     const [y1, m1, d1] = day(period.period_start), [y2, m2, d2] = day(period.period_end);
     return `${y1}/${m1}/${d1}–${y1 === y2 ? '' : `${y2}/`}${m2}/${d2}`;
   }
-  const status = p => (p.skipped ? '已跳過' : p.settled ? '已繳清' : p.paid > 0 && p.unpaid > 0 ? `還差 ${money(p.unpaid)}` : `未收 ${money(p.unpaid)}`);
+  const status = p => (p.skipped ? T('已跳過') : p.settled ? T('已繳清') : p.paid > 0 && p.unpaid > 0 ? T`還差 ${money(p.unpaid)}` : T`未收 ${money(p.unpaid)}`);
   // 目前的房客排前面；以前的房客另外分組，補登舊帳才會用到。
   function optionsHtml(data, selected) {
-    const option = p => `<option value="${p.key}" ${p.key === selected ? 'selected' : ''}>${text(p)}｜${status(p)}</option>`;
+    const option = p => T`<option value="${p.key}" ${p.key === selected ? 'selected' : ''}>${text(p)}｜${status(p)}</option>`;
     const own = data.periods.filter(p => p.tenant_id === data.tenant_id);
     const others = data.periods.filter(p => p.tenant_id !== data.tenant_id);
     if (!others.length) return own.map(option).join('');
     const groups = new Map();
     for (const p of others) groups.set(p.tenant_id, [...(groups.get(p.tenant_id) || []), p]);
-    return `<optgroup label="${esc(own[0]?.tenant_name || '目前房客')}">${own.map(option).join('')}</optgroup>`
-      + [...groups.values()].map(list => `<optgroup label="${esc(list[0].tenant_name)}（以前的房客）">${list.map(option).join('')}</optgroup>`).join('');
+    return `<optgroup label="${esc(own[0]?.tenant_name || T('目前房客'))}">${own.map(option).join('')}</optgroup>`
+      + [...groups.values()].map(list => T`<optgroup label="${esc(list[0].tenant_name)}（以前的房客）">${list.map(option).join('')}</optgroup>`).join('');
   }
   const find = (data, key) => data.periods.find(p => p.key === key) || null;
   // 核對這筆金額：剛好、少繳、多繳，或選到已經繳清的期間。
   function verdict(data, period, amount) {
     if (!period) return { text: '', tone: '' };
-    const base = `應繳 ${money(period.due)}，已收 ${money(period.paid)}`;
+    const base = T`應繳 ${money(period.due)}，已收 ${money(period.paid)}`;
     const next = find(data, data.suggested);
-    const older = next && !next.settled && next.tenant_id === period.tenant_id && next.ym < period.ym ? `。注意：更早的 ${text(next)} 還沒繳清` : '';
-    if (period.skipped) return { text: '這一期設定為跳過不計算；存檔後只會記下這筆收款', tone: 'warn' };
-    if (period.settled) return { text: `⚠️ 這一期已經繳清（${base}），請確認期間有沒有選錯`, tone: 'warn' };
-    if (!(amount > 0)) return { text: `${base}，還差 ${money(period.unpaid)}${older}`, tone: older ? 'warn' : '' };
+    const older = next && !next.settled && next.tenant_id === period.tenant_id && next.ym < period.ym ? T`。注意：更早的 ${text(next)} 還沒繳清` : '';
+    if (period.skipped) return { text: T('這一期設定為跳過不計算；存檔後只會記下這筆收款'), tone: 'warn' };
+    if (period.settled) return { text: T`⚠️ 這一期已經繳清（${base}），請確認期間有沒有選錯`, tone: 'warn' };
+    if (!(amount > 0)) return { text: T`${base}，還差 ${money(period.unpaid)}${older}`, tone: older ? 'warn' : '' };
     const diff = Math.round((amount - period.unpaid) * 100) / 100;
-    if (diff === 0) return { text: `✅ 剛好繳清（${base}）${older}`, tone: older ? 'warn' : '' };
-    return diff < 0 ? { text: `⚠️ 少 ${money(-diff)}（${base}）${older}`, tone: 'warn' } : { text: `⚠️ 多 ${money(diff)}，會記成這一期溢繳（${base}）${older}`, tone: 'warn' };
+    if (diff === 0) return { text: T`✅ 剛好繳清（${base}）${older}`, tone: older ? 'warn' : '' };
+    return diff < 0 ? { text: T`⚠️ 少 ${money(-diff)}（${base}）${older}`, tone: 'warn' } : { text: T`⚠️ 多 ${money(diff)}，會記成這一期溢繳（${base}）${older}`, tone: 'warn' };
   }
   // 修改一筆收款時，先把它自己從那一期扣掉，核對才會準。
   function without(data, payment) {
@@ -59,7 +59,7 @@
     while (list[list.length - 1].period_start <= today) list.push(periodAt(start, list.length));
     return list.length > 2 ? list : [];
   }
-  const skipHtml = ui => `<div id="skip-wrap" class="form-wide" hidden>${ui.check('skip-on', '以前的租金都收過了，跳過不計算', '<small id="skip-info"></small>')}<div id="skip-from-wrap" hidden>${ui.field('從哪一期開始記帳（選到的這一期也要記）', '<select id="skip-from"></select>')}<div id="skip-help" class="hint small muted" style="margin:6px 0 14px" data-pay="${ui.payPage}"></div></div></div>`;
+  const skipHtml = ui => `<div id="skip-wrap" class="form-wide" hidden>${ui.check('skip-on', T('以前的租金都收過了，跳過不計算'), '<small id="skip-info"></small>')}<div id="skip-from-wrap" hidden>${ui.field(T('從哪一期開始記帳（選到的這一期也要記）'), '<select id="skip-from"></select>')}<div id="skip-help" class="hint small muted" style="margin:6px 0 14px" data-pay="${ui.payPage}"></div></div></div>`;
   // startInput 是起租日期欄位；saved 是目前存著的「從哪一期開始算」（YYYY-MM，沒有就是空的）。
   function bindSkip(startInput, saved, today) {
     const el = id => document.getElementById(id), firstStart = startInput.value;
@@ -69,18 +69,18 @@
       const on = el('skip-on').checked, index = periods.findIndex(p => p.ym === el('skip-from').value);
       el('skip-from-wrap').hidden = !on;
       if (!periods.length) return;
-      el('skip-info').textContent = on ? `前面 ${index} 期（${text({ ...periods[0], period_end: periods[index - 1].period_end })}）當作以前收過：不算未繳，也不會記成收入` : `從起租到現在有 ${periods.length - 1} 期。不想一期一期補登就打勾。`;
+      el('skip-info').textContent = on ? T`前面 ${index} 期（${text({ ...periods[0], period_end: periods[index - 1].period_end })}）當作以前收過：不算未繳，也不會記成收入` : T`從起租到現在有 ${periods.length - 1} 期。不想一期一期補登就打勾。`;
       const now = periods[periods.length - 2], pay = el('skip-help').dataset.pay;
       el('skip-help').textContent = periods[index].period_start > now.period_start
-        ? `目前這一期（${text(now)}）也跳過，不會有收入紀錄。想留下收款紀錄，請改選目前這一期。`
-        : `${text(periods[index])} 起，沒登記收款就算未繳。已經收到的，存檔後到「${pay}」登記，收款日期填實際收到的那天。`;
+        ? T`目前這一期（${text(now)}）也跳過，不會有收入紀錄。想留下收款紀錄，請改選目前這一期。`
+        : T`${text(periods[index])} 起，沒登記收款就算未繳。已經收到的，存檔後到「${pay}」登記，收款日期填實際收到的那天。`;
     };
     const refresh = () => {
       const before = el('skip-from').value || saved;
       periods = periodsUntilNow(startInput.value, today);
       el('skip-wrap').hidden = !periods.length;
       const now = periods.length - 2;
-      el('skip-from').innerHTML = periods.slice(1).reverse().map(p => `<option value="${p.ym}">${text(p)}${p === periods[now] ? '（目前這一期）' : p === periods[now + 1] ? '（下一期）' : ''}</option>`).join('');
+      el('skip-from').innerHTML = periods.slice(1).reverse().map(p => `<option value="${p.ym}">${text(p)}${p === periods[now] ? T('（目前這一期）') : p === periods[now + 1] ? T('（下一期）') : ''}</option>`).join('');
       if (periods.length) el('skip-from').value = periods.slice(1).some(p => p.ym === before) ? before : periods[now].ym;
       show();
     };
@@ -113,10 +113,10 @@
         const upTo = last && (month === 1 ? `${year - 1}/12` : `${year}/${month - 1}`);
         // 那一期從哪一天開始：入住比它早，就是入住超過一期。
         const periodStart = last && (month > 2 ? `${year}-${pad(month - 2)}-01` : `${year - 1}-${pad(month + 10)}-01`);
-        if (last && read >= start && last.prev_reading === null && start < periodStart) message = `補登：這一間抄過 ${upTo} 月底 ${last.curr_reading} 度，但入住已超過一期，這一格不會自動帶進去。這格填入住當天的度數就好；那一期的電費，請到「電費抄表」的上期電表填「最近一次已經收過電費」的度數。`;
-        else if (last && read >= start && last.prev_reading === null) message = `這一間已經抄過 ${upTo} 月底 ${last.curr_reading} 度，那一期的電費會從這一格算起。`;
-        else if (last && read >= start) message = `補登：這一間已經抄到 ${upTo} 月底 ${last.curr_reading} 度，下次電費會從那裡接著算。這格不影響，可以留空。`;
-        else if (rows) message = '補登：這格填入住當天的度數就好。入住超過一期（兩個月）的，下次抄表不會自動帶這個數字當上期，要在抄表時自己填「最近一次已經收過電費」的度數。';
+        if (last && read >= start && last.prev_reading === null && start < periodStart) message = T`補登：這一間抄過 ${upTo} 月底 ${last.curr_reading} 度，但入住已超過一期，這一格不會自動帶進去。這格填入住當天的度數就好；那一期的電費，請到「電費抄表」的上期電表填「最近一次已經收過電費」的度數。`;
+        else if (last && read >= start && last.prev_reading === null) message = T`這一間已經抄過 ${upTo} 月底 ${last.curr_reading} 度，那一期的電費會從這一格算起。`;
+        else if (last && read >= start) message = T`補登：這一間已經抄到 ${upTo} 月底 ${last.curr_reading} 度，下次電費會從那裡接著算。這格不影響，可以留空。`;
+        else if (rows) message = T('補登：這格填入住當天的度數就好。入住超過一期（兩個月）的，下次抄表不會自動帶這個數字當上期，要在抄表時自己填「最近一次已經收過電費」的度數。');
       }
       help.textContent = message;
     };

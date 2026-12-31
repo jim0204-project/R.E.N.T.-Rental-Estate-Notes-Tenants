@@ -10,12 +10,12 @@
     const response = await fetch(url, opts);
     const data = await response.json().catch(() => ({}));
     if (response.status === 401 && data.login_required) { location.href = `/login.html?next=${encodeURIComponent(location.pathname + location.search)}`; await new Promise(() => {}); }
-    if (!response.ok) throw new Error(data.error || '讀取失敗');
+    if (!response.ok) throw new Error(T.server(data.error) || T('讀取失敗'));
     return data;
   }
   const state = { properties: [], property: null, ym: '', rows: [], contact: '', style: { title: {}, note: {} }, bills: new Map(), images: new Map(), noteSize: 0, titleSize: 0 };
   const say = (message, bad = false) => { $('#n-state').textContent = message; $('#n-state').classList.toggle('bad', bad); };
-  const guard = task => Promise.resolve().then(task).catch(error => say(error.message === 'Failed to fetch' ? '連不上系統，請確認網路' : error.message, true));
+  const guard = task => Promise.resolve().then(task).catch(error => say(error.message === 'Failed to fetch' ? T('連不上系統，請確認網路') : error.message, true));
 
   // 2027-01 收費的那一期 = 2026 年 11–12 月用電 → 「115 11-12月 電費表(1月繳納電費)」
   function periodOf(ym) {
@@ -28,14 +28,14 @@
   // ---------- 樣式與表格內容 ----------
   // gap：各區塊的間隔；colGap：分欄時中間的空隙；big：金額放大幾倍。
   const LOOKS = {
-    classic: { name: '原本格式' }, zebra: { name: '灰底條紋' }, blue: { name: '藍色表頭' }, lines: { name: '綠色橫線', gap: 1, colGap: 4 }, round: { name: '橘色圓角', gap: 2.5 },
-    bold: { name: '黑白強對比' }, amount: { name: '金額特大', big: 1.3 }, simple: { name: '極簡', gap: 1.5, colGap: 5 }, cards: { name: '每戶一格', gap: 2.5, cards: true }, notice: { name: '公告在上', gap: 2.5 },
+    classic: { name: T('原本格式') }, zebra: { name: T('灰底條紋') }, blue: { name: T('藍色表頭') }, lines: { name: T('綠色橫線'), gap: 1, colGap: 4 }, round: { name: T('橘色圓角'), gap: 2.5 },
+    bold: { name: T('黑白強對比') }, amount: { name: T('金額特大'), big: 1.3 }, simple: { name: T('極簡'), gap: 1.5, colGap: 5 }, cards: { name: T('每戶一格'), gap: 2.5, cards: true }, notice: { name: T('公告在上'), gap: 2.5 },
   };
   // 每一欄可以放的內容：選單上的名稱、印出來的欄名。
   const COLUMNS = {
-    room: ['房號', '房號'], prev: ['上期度數', '上期度數'], curr: ['本期度數', '本期度數'], usage: ['使用度數', '使用度數'], rate: ['每度單價', '單價'], fee: ['電費金額', '金額'],
-    water: ['水費', '水費'], total: ['電費＋水費', '合計'], tenant: ['房客（只印姓，例如 王○○）', '房客'], date: ['抄表日期', '抄表日'], due: ['繳費期限', '繳費期限'],
-    note: ['備註（每一列各自打字）', '備註'], tick: ['已繳打勾格 □', '已繳'], sign: ['簽名（留白）', '簽名'], text: ['自己打字（每一間都一樣）', '說明'], blank: ['空白', ''],
+    room: [T('房號'), '房號'], prev: [T('上期度數'), '上期度數'], curr: [T('本期度數'), '本期度數'], usage: [T('使用度數'), '使用度數'], rate: [T('每度單價'), '單價'], fee: [T('電費金額'), '金額'],
+    water: [T('水費'), '水費'], total: [T('電費＋水費'), '合計'], tenant: [T('房客（只印姓，例如 王○○）'), '房客'], date: [T('抄表日期'), '抄表日'], due: [T('繳費期限'), '繳費期限'],
+    note: [T('備註（每一列各自打字）'), '備註'], tick: [T('已繳打勾格 □'), '已繳'], sign: [T('簽名（留白）'), '簽名'], text: [T('自己打字（每一間都一樣）'), '說明'], blank: [T('空白'), ''],
   };
   const DEFAULT_COLUMNS = ['room', 'prev', 'curr', 'usage', 'fee', 'note'].map(k => ({ k }));
   const SUMS = ['usage', 'fee', 'water', 'total'], REPEATABLE = ['text', 'blank'], FROM_BILL = ['water', 'total', 'tenant', 'due'];
@@ -199,10 +199,10 @@
     const hidden = rows.filter(r => !lines.some(line => line.r === r.room_id)).map(r => r.room_name);
     const missing = rows.filter(r => r.curr_reading == null).length;
     const noPrev = rows.filter(r => r.curr_reading != null && r.prev_reading == null).length;
-    const skipped = state.skipped?.length ? `${state.skipped.map(room => room.room_name).join('、')} 是台電帳單，沒有列入（要改：房間 → 點房號，改「電費」）。` : '';
-    $('#n-warn').textContent = [rows.length ? (missing ? `這一期還有 ${missing} 間沒抄表，印出來那幾間會是空白。` : '') : '這棟沒有要列的房間。', noPrev ? `有 ${noPrev} 間沒有「上期度數」，使用度數和金額會是空白；到抄表頁點那一間補上就會算出來。` : '', hidden.length ? `設定成不印的房間：${hidden.join('、')}。` : '', skipped].filter(Boolean).join(' ');
+    const skipped = state.skipped?.length ? T`${state.skipped.map(room => room.room_name).join(T('、'))} 是台電帳單，沒有列入（要改：房間 → 點房號，改「電費」）。` : '';
+    $('#n-warn').textContent = [rows.length ? (missing ? T`這一期還有 ${missing} 間沒抄表，印出來那幾間會是空白。` : '') : T('這棟沒有要列的房間。'), noPrev ? T`有 ${noPrev} 間沒有「上期度數」，使用度數和金額會是空白；到抄表頁點那一間補上就會算出來。` : '', hidden.length ? T`設定成不印的房間：${hidden.join(T('、'))}。` : '', skipped].filter(Boolean).join(' ');
     $('#n-warn').hidden = !$('#n-warn').textContent;
-    document.title = `${headText()}｜R.E.N.T`;
+    document.title = T`${headText()}｜R.E.N.T`;
   }
 
   // 存成圖片：照畫面上排好的位置畫到畫布上（A4、約 200dpi），手機可以直接存進相簿。
@@ -263,7 +263,7 @@
   async function savePicture() {
     await loading; await saveProperty(); await saveContact();
     const blob = await new Promise(resolve => toCanvas().toBlob(resolve, 'image/png'));
-    if (!blob) throw new Error('圖片產生失敗，請改用列印');
+    if (!blob) throw new Error(T('圖片產生失敗，請改用列印'));
     const name = `${headText().replace(/[\\/:*?"<>|]/g, ' ').trim()}.png`;
     if (pictureUrl) URL.revokeObjectURL(pictureUrl);
     pictureUrl = URL.createObjectURL(blob);
@@ -271,7 +271,7 @@
     if (!matchMedia('(pointer: coarse)').matches) {
       const link = Object.assign(document.createElement('a'), { href: pictureUrl, download: name });
       document.body.append(link); link.click(); link.remove();
-      say(`✓ 已下載「${name}」`);
+      say(T`✓ 已下載「${name}」`);
       return;
     }
     $('#p-img').src = pictureUrl;
@@ -302,7 +302,7 @@
   async function shrink(file) {
     const url = URL.createObjectURL(file), img = new Image();
     img.src = url;
-    try { await img.decode(); } catch { throw new Error('這個檔案讀不出圖片，請換一張（JPG 或 PNG）'); } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+    try { await img.decode(); } catch { throw new Error(T('這個檔案讀不出圖片，請換一張（JPG 或 PNG）')); } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
     for (let side = 1400; side >= 300; side = Math.round(side * 0.75)) {
       const scale = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight)), canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round(img.naturalWidth * scale)); canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
@@ -313,11 +313,11 @@
       const jpeg = canvas.toDataURL('image/jpeg', 0.86);
       if (jpeg.length < 700000) return jpeg;
     }
-    throw new Error('圖片太大，請先裁切再試');
+    throw new Error(T('圖片太大，請先裁切再試'));
   }
   async function upload(file) {
     if (!file) return null;
-    say('圖片處理中…');
+    say(T('圖片處理中…'));
     const property = state.property, data = await shrink(file);
     const { id } = await api(`/api/properties/${property.id}/notice-images`, { method: 'POST', body: { data } });
     if (property !== state.property) return null;
@@ -349,7 +349,7 @@
     state.skipped = data.own_power_rooms || [];
     const periods = data.periods.filter(ym => Number(ym.slice(5)) % 2 === 1);
     if (!periods.includes(state.ym)) periods.unshift(state.ym);
-    $('#n-ym').innerHTML = periods.map(ym => { const p = periodOf(ym); return `<option value="${ym}" ${ym === state.ym ? 'selected' : ''}>${p.year} 年 ${p.from}–${p.to} 月用電（${p.bill} 月收費）${ym === data.suggested_ym ? '｜本期' : ''}</option>`; }).join('');
+    $('#n-ym').innerHTML = periods.map(ym => { const p = periodOf(ym); return T`<option value="${ym}" ${ym === state.ym ? 'selected' : ''}>${p.year} 年 ${p.from}–${p.to} 月用電（${p.bill} 月收費）${ym === data.suggested_ym ? T('｜本期') : ''}</option>`; }).join('');
     $('#n-title').value = state.property.notice_title || '';
     $('#n-title').placeholder = state.property.name;
     state.style = { ...style, title: style.title || {}, note: style.note || {} };
@@ -368,10 +368,10 @@
     saving = saving.catch(() => {}).then(async () => {
       const property = state.property, body = noticeBody(), key = JSON.stringify(body);
       if (!property || state.saved === undefined || key === state.saved) return;
-      say('儲存中…');
+      say(T('儲存中…'));
       Object.assign(property, await api(`/api/properties/${property.id}`, { method: 'PUT', body }));
       if (property === state.property) state.saved = key;
-      say(`✓ 已記住「${property.name}」的公告單設定`);
+      say(T`✓ 已記住「${property.name}」的公告單設定`);
     });
     return saving;
   }
@@ -383,18 +383,18 @@
   async function saveContact() {
     const value = $('#n-contact').value.trim();
     if (value === state.contact) return;
-    say('儲存中…');
+    say(T('儲存中…'));
     await api('/api/settings', { method: 'PUT', body: { notice_contact: value } });
     state.contact = value;
-    say('✓ 已記住聯絡資訊');
+    say(T('✓ 已記住聯絡資訊'));
   }
 
   // ---------- 標題與公告的工具列 ----------
-  const COLORS = [['', '黑色', '#111111'], ['#d00000', '紅色', '#d00000'], ['#1d4ed8', '藍色', '#1d4ed8'], ['#15803d', '綠色', '#15803d'], ['#c2410c', '橘色', '#c2410c']];
+  const COLORS = [['', T('黑色'), '#111111'], ['#d00000', T('紅色'), '#d00000'], ['#1d4ed8', T('藍色'), '#1d4ed8'], ['#15803d', T('綠色'), '#15803d'], ['#c2410c', T('橘色'), '#c2410c']];
   const step = (value, up, min, max) => Math.min(max, Math.max(min, Math.round((value || 1) * (up ? 1.15 : 1 / 1.15) * 100) / 100));
   const setOr = (target, key, value, normal) => { if (value === normal || !value) delete target[key]; else target[key] = value; return target; };
   function toolbar(bar, { size, color, image, reset, imageLabel }) {
-    bar.innerHTML = `<button type="button" data-size="0" aria-label="字縮小">A−</button><button type="button" data-size="1" aria-label="字放大"><b>A＋</b></button>
+    bar.innerHTML = T`<button type="button" data-size="0" aria-label="字縮小">A−</button><button type="button" data-size="1" aria-label="字放大"><b>A＋</b></button>
       ${COLORS.map(([value, name, shown]) => `<button type="button" class="dot" data-color="${value}" style="background:${shown}" aria-label="${name}" title="${name}"></button>`).join('')}
       <label class="more">其他顏色<input type="color" value="#7c3aed" aria-label="其他顏色"></label>
       <label class="more">🖼 ${imageLabel}<input type="file" accept="image/*" aria-label="${imageLabel}"></label>
@@ -412,7 +412,7 @@
     bar.querySelector('input[type=color]').addEventListener('change', event => color(event.target.value));
     bar.querySelector('input[type=file]').addEventListener('change', event => { const file = event.target.files[0]; event.target.value = ''; guard(() => image(file)); });
   }
-  const LIMIT = '一張 A4 放得下的最大字就是這樣了';
+  const LIMIT = T('一張 A4 放得下的最大字就是這樣了');
   const editor = NoticeEditor.create($('#n-text'), {
     imageSrc: id => state.images.get(id)?.src, onChange: () => changed(), onPasteImage: file => guard(() => addToNote(file)),
     onImage: width => { $('#note-image').hidden = width === null; if (width !== null) $('#note-image-size').value = width; },
@@ -422,10 +422,10 @@
     const id = await upload(file);
     if (!id) return;
     editor.insertImage(id, 20);
-    say('✓ 圖片已放進公告內容，拉一下就能改大小');
+    say(T('✓ 圖片已放進公告內容，拉一下就能改大小'));
   }
   toolbar($('#note-bar'), {
-    imageLabel: '插入圖片', image: addToNote,
+    imageLabel: T('插入圖片'), image: addToNote,
     size(up) {
       if (editor.hasSelection()) { editor.style(run => setOr(run, 's', step(run.s, up, 0.4, 4), 1)); return; }
       const before = state.noteSize, old = state.style.note.s;
@@ -441,8 +441,8 @@
 
   function showTitleImage() { const { img, h } = state.style.title; $('#title-image').hidden = !img; if (img) $('#title-image-size').value = h; }
   toolbar($('#title-bar'), {
-    imageLabel: '放圖片',
-    async image(file) { const id = await upload(file); if (!id) return; Object.assign(state.style.title, { img: id, h: state.style.title.h || 14 }); showTitleImage(); changed(); say('✓ 圖片已放在標題左邊，拉一下就能改大小'); },
+    imageLabel: T('放圖片'),
+    async image(file) { const id = await upload(file); if (!id) return; Object.assign(state.style.title, { img: id, h: state.style.title.h || 14 }); showTitleImage(); changed(); say(T('✓ 圖片已放在標題左邊，拉一下就能改大小')); },
     size(up) { setOr(state.style.title, 's', step(state.style.title.s, up, 0.5, 3), 1); changed(); },
     color(value) { setOr(state.style.title, 'c', value, ''); changed(); },
     reset() { delete state.style.title.s; delete state.style.title.c; changed(); },
@@ -454,7 +454,7 @@
   // 縮圖就是用同一套樣式畫的小公告單，選到什麼就是什麼。
   function drawLooks() {
     const cols = DEFAULT_COLUMNS.slice(0, 5), sample = [['201', '1200', '1350', '150', '750'], ['202', '860', '1000', '140', '700'], ['203', '2310', '2400', '90', '450'], ['204', '505', '700', '195', '975'], ['205', '90', '260', '170', '850'], ['206', '430', '560', '130', '650']].map(cells => ({ kind: 'room', cells }));
-    $('#n-looks').innerHTML = Object.entries(LOOKS).map(([key, style]) => `<button type="button" data-look="${key}"><span class="paper"><span class="sheet look-${key}" style="--gap:${(style.gap || 0) * 2}mm"><span class="n-head" style="font-size:13mm;min-height:26mm">電費表</span>
+    $('#n-looks').innerHTML = Object.entries(LOOKS).map(([key, style]) => T`<button type="button" data-look="${key}"><span class="paper"><span class="sheet look-${key}" style="--gap:${(style.gap || 0) * 2}mm"><span class="n-head" style="font-size:13mm;min-height:26mm">電費表</span>
       ${style.cards ? cardsHtml(cols, sample, { across: 2, cardH: 48, font: 6.4 }) : tablesHtml(cols, sample, { columns: 1, perColumn: 6, rowH: 21, font: 8.4, tableW: SHEET_WIDTH })}
       <span class="n-note"><span class="n-text">公告內容</span></span><span class="n-foot" style="height:16mm;font-size:8mm">聯絡資訊</span></span></span>${style.name}</button>`).join('');
   }
@@ -469,14 +469,14 @@
   function showTableTools() {
     const now = state.style.look || 'classic', cols = columnsNow(), lines = linesNow(), names = new Map(state.rows.map(r => [r.room_id, r.room_name])), hasNoteColumn = cols.some(col => col.k === 'note');
     document.querySelectorAll('[data-look]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.look === now)));
-    $('#n-cols').innerHTML = cols.map((col, i) => `<div class="pick" data-i="${i}"><span>第 ${i + 1} 欄</span><select aria-label="第 ${i + 1} 欄放什麼">${optionsOf(Object.entries(COLUMNS).map(([key, [name]]) => [key, name]), col.k)}</select>
-      <input data-key="h" maxlength="12" value="${esc(col.h || '')}" placeholder="欄名：${esc(COLUMNS[col.k][1] || '不寫')}" aria-label="第 ${i + 1} 欄的欄名"><button type="button" aria-label="刪掉第 ${i + 1} 欄"${cols.length === 1 ? ' disabled' : ''}>✕</button>
-      ${col.k === 'text' ? `<input class="wide" data-key="t" maxlength="16" value="${esc(col.t || '')}" placeholder="每一間都印這幾個字" aria-label="第 ${i + 1} 欄的文字">` : ''}</div>`).join('');
+    $('#n-cols').innerHTML = cols.map((col, i) => T`<div class="pick" data-i="${i}"><span>第 ${i + 1} 欄</span><select aria-label="第 ${i + 1} 欄放什麼">${optionsOf(Object.entries(COLUMNS).map(([key, [name]]) => [key, name]), col.k)}</select>
+      <input data-key="h" maxlength="12" value="${esc(col.h || '')}" placeholder="欄名：${esc(COLUMNS[col.k][1] || T('不寫'))}" aria-label="第 ${i + 1} 欄的欄名"><button type="button" aria-label="刪掉第 ${i + 1} 欄"${cols.length === 1 ? ' disabled' : ''}>✕</button>
+      ${col.k === 'text' ? T`<input class="wide" data-key="t" maxlength="16" value="${esc(col.t || '')}" placeholder="每一間都印這幾個字" aria-label="第 ${i + 1} 欄的文字">` : ''}</div>`).join('');
     $('#n-col-add').disabled = cols.length >= 9;
-    const choices = value => `<optgroup label="房間">${optionsOf(state.rows.map(r => [r.room_id, r.room_name]), value)}</optgroup><optgroup label="其他">${optionsOf([['sum', '合計'], ['blank', '空白列'], ['text', '自己打字'], ['hide', '不印這一列']], value)}</optgroup>`;
-    $('#n-rows').innerHTML = lines.map((line, i) => `<div class="pick" data-i="${i}"><span>第 ${i + 1} 列</span><select aria-label="第 ${i + 1} 列放什麼"${line.k === 'text' || (line.r && hasNoteColumn) ? '' : ' style="grid-column:2 / -1"'}>${choices(line.r || line.k)}</select>${line.k === 'text' || (line.r && hasNoteColumn) ? `<input data-key="t" style="grid-column:3 / -1" maxlength="${line.r ? 16 : 60}" value="${esc(line.t || '')}" placeholder="${line.r ? '備註' : '這一列要印的字'}" aria-label="第 ${i + 1} 列的文字">` : ''}</div>`).join('');
+    const choices = value => T`<optgroup label="房間">${optionsOf(state.rows.map(r => [r.room_id, r.room_name]), value)}</optgroup><optgroup label="其他">${optionsOf([['sum', T('合計')], ['blank', T('空白列')], ['text', T('自己打字')], ['hide', T('不印這一列')]], value)}</optgroup>`;
+    $('#n-rows').innerHTML = lines.map((line, i) => T`<div class="pick" data-i="${i}"><span>第 ${i + 1} 列</span><select aria-label="第 ${i + 1} 列放什麼"${line.k === 'text' || (line.r && hasNoteColumn) ? '' : ' style="grid-column:2 / -1"'}>${choices(line.r || line.k)}</select>${line.k === 'text' || (line.r && hasNoteColumn) ? T`<input data-key="t" style="grid-column:3 / -1" maxlength="${line.r ? 16 : 60}" value="${esc(line.t || '')}" placeholder="${line.r ? T('備註') : T('這一列要印的字')}" aria-label="第 ${i + 1} 列的文字">` : ''}</div>`).join('');
     const hidden = (state.style.off || []).filter(id => names.has(id)).map(id => names.get(id));
-    $('#n-rows-info').textContent = `現在 ${lines.length} 列，${state.style.rows ? '內容有改過' : '照房號排'}${hidden.length ? `；沒印：${hidden.join('、')}` : ''}`;
+    $('#n-rows-info').textContent = T`現在 ${lines.length} 列，${state.style.rows ? T('內容有改過') : T('照房號排')}${hidden.length ? T`；沒印：${hidden.join(T('、'))}` : ''}`;
   }
   // 改了要用到水費、房客、期限的欄位時，先把帳單資料拿來再畫。
   async function tableChanged() {
@@ -515,15 +515,15 @@
   $('#n-row-reset').addEventListener('click', () => { delete state.style.rows; delete state.style.off; showTableTools(); changed(); });
   $('#n-all').addEventListener('click', () => guard(async () => {
     const others = state.properties.filter(property => property !== state.property);
-    if (!others.length) { say('目前只有這一棟'); return; }
-    if (!confirm(`把這個樣式和欄位也套用到：${others.map(property => property.name).join('、')}？\n（標題、公告內容、每一列的設定不會動）`)) return;
+    if (!others.length) { say(T('目前只有這一棟')); return; }
+    if (!confirm(T`把這個樣式和欄位也套用到：${others.map(property => property.name).join(T('、'))}？\n（標題、公告內容、每一列的設定不會動）`)) return;
     await saveProperty();
     const { look: chosen, cols } = state.style;
     for (const property of others) {
       const { look: oldLook, cols: oldCols, ...rest } = readJson(property.notice_style, {});
       Object.assign(property, await api(`/api/properties/${property.id}`, { method: 'PUT', body: { notice_style: { ...rest, ...(chosen && { look: chosen }), ...(cols && { cols }) } } }));
     }
-    say('✓ 每一棟都改成這個樣式和欄位了');
+    say(T('✓ 每一棟都改成這個樣式和欄位了'));
   }));
 
   $('#n-title').addEventListener('input', changed);
@@ -546,7 +546,7 @@
     const query = new URLSearchParams(location.search);
     const [properties, settings] = await Promise.all([api('/api/properties'), api('/api/settings')]);
     state.properties = properties;
-    if (!properties.length) { $('#n-warn').hidden = false; $('#n-warn').textContent = '還沒有房子，請先到系統裡新增。'; return; }
+    if (!properties.length) { $('#n-warn').hidden = false; $('#n-warn').textContent = T('還沒有房子，請先到系統裡新增。'); return; }
     const property = properties.find(p => String(p.id) === query.get('property_id')) || properties[0], ym = /^\d{4}-\d{2}$/.test(query.get('ym') || '') ? query.get('ym') : '';
     state.contact = settings.notice_contact || '';
     $('#n-contact').value = state.contact;

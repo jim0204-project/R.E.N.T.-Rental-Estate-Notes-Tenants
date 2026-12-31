@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>電費公告單｜R.E.N.T</title>
+  <script src="/i18n.js"></script>
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <style>
     /* 紙張固定 A4 直式一張；畫面上是同比例的預覽。 */
     @page { size: A4 portrait; margin: 0; }
     * { box-sizing: border-box; }
     body { margin: 0; -webkit-text-size-adjust: 100%; background: #e5e7eb; color: #111; font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; }
-    .tools { max-width: 210mm; margin: 0 auto; padding: 12px; display: grid; gap: 10px; font-size: 15px; }
+    .tools { max-width: 210mm; margin: 0 auto; padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; font-size: 15px; }
     .tools-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .tools select, .tools input, .tools textarea, .tools button, .tools a.btn { font: inherit; padding: 9px 11px; border: 1px solid #9ca3af; border-radius: 8px; background: #fff; color: #111; }
     .tools select { min-width: 0; flex: 1 1 150px; }
@@ -192,6 +193,7 @@
     <div class="picture-bar"><b>長按圖片 →「儲存到照片」</b><span><button type="button" id="p-share" hidden>分享／儲存</button> <button type="button" id="p-close">關閉</button></span></div>
     <img id="p-img" alt="電費公告單">
   </div>
+  <script>T.page();</script>
   <script src="/notice-editor.js"></script>
   <script src="/meter-notice.js"></script>
 </body>

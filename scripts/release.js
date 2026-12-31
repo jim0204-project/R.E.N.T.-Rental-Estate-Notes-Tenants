@@ -10,7 +10,7 @@ const buildId = require('./build-id');
 const root = path.resolve(__dirname, '..');
 const VERSION_FILE = path.join(root, 'public', 'version.json');
 const KEEP_OLDER = 30;
-const SUITES = [['smoke-test.js'], ['feature-test.js'], ['smoke-test.js', '--cloud'], ['feature-test.js', '--cloud'], ['cloud-backup-test.js'], ['release-test.js']];
+const SUITES = [['i18n-test.js'], ['smoke-test.js'], ['feature-test.js'], ['smoke-test.js', '--cloud'], ['feature-test.js', '--cloud'], ['cloud-backup-test.js'], ['release-test.js']];
 
 function bump(version, kind) {
   const [a, b, c] = version.split('.').map(Number);

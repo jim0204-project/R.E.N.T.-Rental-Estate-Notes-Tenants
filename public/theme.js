@@ -9,10 +9,10 @@ window.RentTheme = (() => {
   const current = () => (choice() === 'auto' ? (systemDark.matches ? 'dark' : 'light') : choice());
   function apply() {
     root.dataset.theme = current();
-    const next = current() === 'dark' ? '淺色' : '深色';
+    const toLight = current() === 'dark', next = toLight ? T('淺色') : T('深色');
     for (const button of document.querySelectorAll('[data-theme-toggle]')) {
-      button.textContent = `${next === '淺色' ? '☀️' : '🌙'}${button.dataset.themeToggle === 'icon' ? '' : ` ${next}`}`;
-      button.title = `切換成${next}畫面`;
+      button.textContent = `${toLight ? '☀️' : '🌙'}${button.dataset.themeToggle === 'icon' ? '' : ` ${next}`}`;
+      button.title = T`切換成${next}畫面`;
       button.setAttribute('aria-label', button.title);
     }
   }

@@ -9,6 +9,7 @@
   <link rel="icon" href="/rent.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script src="/i18n.js"></script>
   <script src="/theme.js"></script>
   <style>
     :root { --bg: #fff3d8; --card: #fffaf0; --text: #22324a; --muted: #6b7890; --line: #e6d7b4; --primary: #3d5a80; --danger: #b42318; }
@@ -26,6 +27,7 @@
     button { width: 100%; height: 50px; margin-top: 14px; border: 0; border-radius: 12px; background: var(--primary); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
     button:disabled { opacity: .6; cursor: default; }
     .msg { min-height: 24px; margin: 12px 0 0; font-size: 14px; color: var(--danger); }
+    .lang { width: auto; height: auto; margin-top: 10px; padding: 8px 12px; background: none; color: var(--muted); font-size: 14px; font-weight: 400; text-decoration: underline; }
     .note { margin-top: 18px; font-size: 13px; color: var(--muted); }
   </style>
 </head>
@@ -42,12 +44,17 @@
       <p class="msg" id="msg" role="alert"></p>
     </form>
     <p class="note" id="note">登入後 30 天內這台裝置不必再輸入密碼。</p>
+    <button type="button" class="lang" id="lang"></button>
   </main>
+  <script>T.page();</script>
   <script>
     (function () {
       var form = document.getElementById('login-form');
       var msg = document.getElementById('msg');
       var button = document.getElementById('submit');
+      var lang = document.getElementById('lang');
+      lang.textContent = T.lang === 'en' ? '中文' : 'English';
+      lang.addEventListener('click', function () { T.set(T.lang === 'en' ? 'zh' : 'en'); });
       // 登入後回到原本要開的頁面；只接受本站的路徑，避免被帶到別的網站。
       function destination() {
         var next = new URLSearchParams(location.search).get('next') || '';
@@ -57,7 +64,7 @@
       fetch('/api/health').then(function (r) { return r.json(); }).then(function (health) {
         // 電腦版（家裡那台電腦）不需要登入，直接進系統。
         if (health.platform !== 'cloudflare') { location.replace(destination()); return; }
-        if (!health.password_set) { msg.textContent = '雲端版尚未設定登入密碼，請先依 README 的步驟設定。'; button.disabled = true; return; }
+        if (!health.password_set) { msg.textContent = T('雲端版尚未設定登入密碼，請先依 README 的步驟設定。'); button.disabled = true; return; }
         return fetch('/api/session').then(function (r) { return r.json(); }).then(function (session) { if (session.authenticated) location.replace(destination()); });
       }).catch(function () {});
       form.addEventListener('submit', function (event) {
@@ -68,11 +75,11 @@
           .then(function (r) { return r.json().catch(function () { return {}; }).then(function (data) { return { ok: r.ok, data: data }; }); })
           .then(function (result) {
             if (result.ok) { location.replace(destination()); return; }
-            msg.textContent = result.data.error || '登入失敗，請再試一次';
+            msg.textContent = T.server(result.data.error) || T('登入失敗，請再試一次');
             button.disabled = false;
             document.getElementById('password').select();
           })
-          .catch(function () { msg.textContent = '連線失敗，請確認網路後再試'; button.disabled = false; });
+          .catch(function () { msg.textContent = T('連線失敗，請確認網路後再試'); button.disabled = false; });
       });
     })();
   </script>

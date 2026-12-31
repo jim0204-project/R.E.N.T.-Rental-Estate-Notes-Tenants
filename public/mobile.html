@@ -16,6 +16,7 @@
   <link rel="icon" href="/rent.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script src="/i18n.js"></script>
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/mobile.css">
   <link rel="stylesheet" href="/pay-check.css">
@@ -42,7 +43,7 @@
     <button type="button" data-tab="home" class="active"><i>🏠</i><span>首頁</span><b class="dot" id="dot-home" hidden></b></button>
     <button type="button" data-tab="meter"><i>⚡</i><span>抄表</span><b class="dot" id="dot-meter" hidden></b></button>
     <button type="button" data-tab="billing"><i>💰</i><span>對帳</span></button>
-    <button type="button" data-tab="rooms"><i>🚪</i><span>房間</span></button>
+    <button type="button" data-tab="rooms"><i>🚪</i><span data-en="Rooms">房間</span></button>
     <button type="button" data-tab="more"><i>☰</i><span>更多</span></button>
   </nav>
 
@@ -58,6 +59,7 @@
   </div>
 
   <div class="toast" id="toast" hidden></div>
+  <script>T.page();</script>
   <script src="/pay-parse.js"></script>
   <script src="/rent-periods.js"></script>
   <script src="/move-out.js"></script>

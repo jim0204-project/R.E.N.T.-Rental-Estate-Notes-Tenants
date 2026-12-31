@@ -12,6 +12,7 @@
   <link rel="icon" href="/rent.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script src="/i18n.js"></script>
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="pay-check.css">
@@ -27,8 +28,8 @@
       <div class="side-label">出租管理</div>
       <nav id="nav" class="nav-list">
         <button data-page="overview" class="active"><span>🏠</span> 首頁</button>
-        <button data-page="rooms"><span>🚪</span> 房間</button>
-        <button data-page="tenants"><span>🧑‍🤝‍🧑</span> 房客</button>
+        <button data-page="rooms" data-en="Rooms"><span>🚪</span> 房間</button>
+        <button data-page="tenants" data-en="Tenants"><span>🧑‍🤝‍🧑</span> 房客</button>
       </nav>
       <div class="side-label">日常作業</div>
       <nav class="nav-list">
@@ -62,13 +63,13 @@
         </section>
 
         <section id="page-rooms" class="page" hidden>
-          <div class="page-head"><div><h1>房間</h1></div><div class="filters"><select id="room-prop-filter"><option value="">全部房源</option></select><select id="room-status-filter"><option value="">全部狀態</option></select><input id="room-search" type="search" placeholder="搜尋房號／姓名／電話"><button class="btn primary" data-action="open-room">＋ 新增房間</button><button class="btn" data-action="open-property">＋ 新增房源</button><a class="btn" href="/api/export/rooms">匯出清單</a></div></div>
+          <div class="page-head"><div><h1 data-en="Rooms">房間</h1></div><div class="filters"><select id="room-prop-filter"><option value="">全部房源</option></select><select id="room-status-filter"><option value="">全部狀態</option></select><input id="room-search" type="search" placeholder="搜尋房號／姓名／電話"><button class="btn primary" data-action="open-room">＋ 新增房間</button><button class="btn" data-action="open-property">＋ 新增房源</button><a class="btn" href="/api/export/rooms">匯出清單</a></div></div>
           <p class="hint">空房按「辦理入住」，有人住的按「退租結算」；每一間都可以開「工務單」（維修、清潔或其他）。點房客姓名改合約或房客資料，點房號看詳情（續約、編輯或刪除房間）。<span id="room-save-status" class="save-status"></span></p>
           <div class="table-wrap"><table id="room-table"><thead><tr><th>#</th><th>房號</th><th>狀態</th><th>房客</th><th>月租金</th><th>租約起始日</th><th>租約到期日</th><th>本月應收</th><th>本月未收</th><th>操作</th></tr></thead><tbody></tbody></table></div>
         </section>
 
         <section id="page-tenants" class="page" hidden>
-          <div class="page-head"><div><h1>房客</h1></div><div class="filters"><select id="tenant-filter"><option value="all">全部房客</option><option value="current">現行房客</option><option value="historical">歷史房客</option><option value="archived">已封存</option></select><input id="tenant-search" type="search" placeholder="搜尋姓名／電話／社群ID"><button class="btn primary" data-action="open-contract">＋ 辦理入住</button></div></div>
+          <div class="page-head"><div><h1 data-en="Tenants">房客</h1></div><div class="filters"><select id="tenant-filter"><option value="all">全部房客</option><option value="current">現行房客</option><option value="historical">歷史房客</option><option value="archived">已封存</option></select><input id="tenant-search" type="search" placeholder="搜尋姓名／電話／社群ID"><button class="btn primary" data-action="open-contract">＋ 辦理入住</button></div></div>
           <p class="hint">所有房客的名冊，在住與已退租的都在這裡。點姓名可以看他住過哪些房間與合約期間；已退租的也可以按「編輯」補填資料。新房客按「辦理入住」；退租後會自動變成歷史房客。</p>
           <div class="table-wrap"><table id="tenant-table"><thead><tr><th>#</th><th>姓名</th><th>出生年月日</th><th>電話</th><th>身分證／居留證</th><th>社群帳號ID</th><th>目前房源</th><th>目前房號</th><th>狀態</th><th>租約到期</th><th>操作</th></tr></thead><tbody></tbody></table></div>
         </section>
@@ -130,7 +131,7 @@
 
         <section id="page-settings" class="page" hidden>
           <div class="page-head"><div><h1>設定</h1></div></div>
-          <div class="settings-grid"><div class="panel"><div class="panel-head"><div><h2 id="net-title">本機與 Tailscale 連線網址</h2></div></div><p class="hint" id="net-hint">手機開啟 Tailscale 後，用下方「手機版」網址就能從外面連回這台電腦操作。</p><div id="net-rows"></div></div><div class="panel"><div class="panel-head"><div><h2>系統偏好</h2></div></div><div id="settings-form"></div><button class="btn primary" data-action="save-settings">儲存設定</button></div>
+          <div class="settings-grid"><div class="panel"><div class="panel-head"><div><h2 id="net-title">本機與 Tailscale 連線網址</h2></div></div><p class="hint" id="net-hint">手機開啟 Tailscale 後，用下方「手機版」網址就能從外面連回這台電腦操作。</p><div id="net-rows"></div></div><div class="panel"><div class="panel-head"><div><h2>系統偏好</h2></div></div><div id="language"></div><div id="settings-form"></div><button class="btn primary" data-action="save-settings">儲存設定</button></div>
             <div class="panel"><div class="panel-head"><div><h2>Telegram 通知</h2></div><span class="game-badge" id="tg-status">未設定</span></div><div id="telegram-form"></div></div>
             <div class="panel"><div class="panel-head"><div><h2 id="backup-title">資料備份</h2></div></div><div id="backup-info"></div><input type="file" id="restore-file" accept=".json,application/json" hidden></div>
             <div class="panel" id="device-backup" hidden><div class="panel-head"><div><h2>自動備份到指定資料夾</h2></div></div><div id="device-backup-info"></div></div>
@@ -145,6 +146,7 @@
 
   <div id="modal" class="modal" hidden><div class="modal-box"><div class="modal-top"><div><h2 id="modal-title"></h2></div><button class="icon-btn" data-action="close-modal">×</button></div><div id="modal-body"></div><div class="modal-actions"><button class="btn" data-action="close-modal">取消</button><button class="btn primary" id="modal-ok">儲存</button></div></div></div>
   <div id="toast" class="toast" hidden></div>
+  <script>T.page();</script>
   <script src="pay-parse.js"></script>
   <script src="rent-periods.js"></script>
   <script src="move-out.js"></script>

@@ -64,7 +64,7 @@ window.NoticeEditor = (() => {
 
   function create(el, { imageSrc, onChange, onImage, onPasteImage }) {
     let selection = null, picked = -1, composing = false;
-    const image = run => Object.assign(document.createElement('img'), { src: imageSrc(run.img) || '', alt: '圖片', draggable: false });
+    const image = run => Object.assign(document.createElement('img'), { src: imageSrc(run.img) || '', alt: T('圖片'), draggable: false });
     const draw = runs => render(el, runs, { fontSize: s => `${Math.min(2.4, Math.max(0.7, s))}em`, image: run => { const img = image(run); img.dataset.img = run.img; img.dataset.w = run.w; img.style.width = `${run.w}%`; return img; } });
     const pickedImage = () => el.querySelectorAll('img')[picked] || null;
     const pick = index => { picked = index; el.querySelectorAll('img').forEach((img, i) => img.classList.toggle('picked', i === index)); const img = pickedImage(); if (!img) picked = -1; onImage(img ? Number(img.dataset.w) : null); };

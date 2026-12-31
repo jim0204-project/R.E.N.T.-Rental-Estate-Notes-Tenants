@@ -8,17 +8,17 @@ window.PcBackup = (() => {
 
   function statusHtml(state) {
     const r = state.report;
-    if (!state.connected) return '<p class="pc-note">還沒有電腦連上。這是選用功能：要先在 Windows 電腦安裝 R.E.N.T，再點兩下資料夾裡的「雲端備份設定」，輸入一次密碼。</p>';
-    const lines = [`<b>${r.last_ok ? `上次成功：${esc(r.last_ok.slice(5, 16))}（${size(r.size)}）` : '還沒有備份過'}</b>`,
-      `<p class="pc-note">資料夾內 ${r.count} 份．電腦「${esc(r.computer)}」最後回報 ${esc(r.seen_at.slice(5, 16))}</p>`];
-    if (r.error) lines.push(`<p class="pc-note" style="color:var(--pc-red)">${esc(r.error_at.slice(5, 16))} 備份失敗：${esc(r.error)}</p>`);
-    if (state.run_pending) lines.push(`<p class="pc-note" style="color:var(--pc-orange)">已通知電腦馬上備份，最多等 15 分鐘。</p>`);
-    if (state.minutes_since_seen > 45) lines.push('<p class="pc-note" style="color:var(--pc-orange)">電腦有一陣子沒回報了，可能關機或睡眠中；開機登入後會自動補做。</p>');
+    if (!state.connected) return T('<p class="pc-note">還沒有電腦連上。這是選用功能：要先在 Windows 電腦安裝 R.E.N.T，再點兩下資料夾裡的「雲端備份設定」，輸入一次密碼。</p>');
+    const lines = [`<b>${r.last_ok ? T`上次成功：${esc(r.last_ok.slice(5, 16))}（${size(r.size)}）` : T('還沒有備份過')}</b>`,
+      T`<p class="pc-note">資料夾內 ${r.count} 份．電腦「${esc(r.computer)}」最後回報 ${esc(r.seen_at.slice(5, 16))}</p>`];
+    if (r.error) lines.push(T`<p class="pc-note" style="color:var(--pc-red)">${esc(r.error_at.slice(5, 16))} 備份失敗：${esc(r.error)}</p>`);
+    if (state.run_pending) lines.push(T`<p class="pc-note" style="color:var(--pc-orange)">已通知電腦馬上備份，最多等 15 分鐘。</p>`);
+    if (state.minutes_since_seen > 45) lines.push(T('<p class="pc-note" style="color:var(--pc-orange)">電腦有一陣子沒回報了，可能關機或睡眠中；開機登入後會自動補做。</p>'));
     return lines.join('');
   }
   function showBadge(badge, state) {
     if (!badge) return;
-    const [text, color] = !state.connected ? ['尚未連上電腦', 'muted'] : state.report.error ? ['上次失敗', 'orange'] : state.settings.enabled ? [`每天 ${state.settings.time}`, 'green'] : ['已關閉', 'muted'];
+    const [text, color] = !state.connected ? [T('尚未連上電腦'), 'muted'] : state.report.error ? [T('上次失敗'), 'orange'] : state.settings.enabled ? [T`每天 ${state.settings.time}`, 'green'] : [T('已關閉'), 'muted'];
     badge.textContent = text; badge.className = `game-badge ${color}`;
   }
 
@@ -27,7 +27,7 @@ window.PcBackup = (() => {
     clearInterval(timer);
     let state = await api('/api/pc-backup');
     const s = state.settings;
-    box.innerHTML = `<div class="pc">
+    box.innerHTML = T`<div class="pc">
       <p class="pc-hint">電腦每天把雲端的全部資料下載一份，存到電腦上指定的資料夾（放在 iCloud 雲碟或 Google 雲端硬碟的資料夾裡就會自動上傳）。電腦要開著並登入；錯過的會在開機登入後補做。</p>
       <div class="pc-section" data-pcb="status"></div>
       <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-pcb="enabled" style="width:22px;height:22px;min-height:0;flex:none"${s.enabled ? ' checked' : ''}> 每天自動備份</label>
@@ -45,8 +45,8 @@ window.PcBackup = (() => {
       try { await action(); } catch (error) { toast(error.message, true); }
       button.disabled = button === part('run') && !state.connected;
     };
-    part('save').addEventListener('click', work(async () => { show(await save()); toast('設定已儲存，電腦 15 分鐘內會讀到'); }));
-    part('run').addEventListener('click', work(async () => { await save(); show(await api('/api/pc-backup/run', { method: 'POST', body: {} })); toast('已通知電腦，最多等 15 分鐘'); }));
+    part('save').addEventListener('click', work(async () => { show(await save()); toast(T('設定已儲存，電腦 15 分鐘內會讀到')); }));
+    part('run').addEventListener('click', work(async () => { await save(); show(await api('/api/pc-backup/run', { method: 'POST', body: {} })); toast(T('已通知電腦，最多等 15 分鐘')); }));
     show(state);
     // 等電腦執行「立即備份」時自動更新狀態；只更新狀態文字，不動輸入中的欄位。
     timer = setInterval(async () => {

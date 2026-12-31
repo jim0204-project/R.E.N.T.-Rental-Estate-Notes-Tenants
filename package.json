@@ -8,7 +8,7 @@
     "dev": "node server.js",
     "build": "node scripts/check-syntax.js",
     "lint": "node scripts/check-syntax.js",
-    "test": "node scripts/smoke-test.js && node scripts/feature-test.js && node scripts/cloud-backup-test.js && node scripts/release-test.js",
+    "test": "node scripts/i18n-test.js && node scripts/smoke-test.js && node scripts/feature-test.js && node scripts/cloud-backup-test.js && node scripts/release-test.js",
     "test:cloud": "node scripts/smoke-test.js --cloud && node scripts/feature-test.js --cloud",
     "cloud:dev": "wrangler dev --port 8788",
     "cloud:check": "wrangler deploy --dry-run --outdir .wrangler/dry-run",
