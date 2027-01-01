@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>R.E.N.T introduction</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { width: 1080px; font-family: "Segoe UI", "Noto Sans TC", "Microsoft JhengHei UI", "Microsoft JhengHei", sans-serif; color: #10201f; background: #fbf6ec; -webkit-font-smoothing: antialiased; }
+  .hero { position: relative; overflow: hidden; padding: 60px 50px 76px; text-align: center; color: #fff; background: radial-gradient(900px 700px at 85% -10%, #1c9a8e 0%, rgba(28, 154, 142, 0) 70%), linear-gradient(180deg, #0d615b 0%, #083f3c 100%); }
+  .brand { display: flex; align-items: center; justify-content: center; gap: 18px; font-size: 34px; font-weight: 800; letter-spacing: 3px; }
+  .brand img { width: 76px; height: 76px; border-radius: 20px; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); }
+  .brand div { text-align: left; }
+  .brand small { display: block; font-size: 19px; font-weight: 500; letter-spacing: 1px; opacity: .8; text-align: left; }
+  h1 { margin: 40px 0 16px; font-size: 92px; line-height: 1.16; font-weight: 900; letter-spacing: -1px; }
+  h1 em { font-style: normal; color: #ffd84d; }
+  .sub { margin: 0; font-size: 33px; font-weight: 500; opacity: .93; }
+  .badges { display: flex; justify-content: center; gap: 16px; margin: 40px 0 50px; }
+  .badge { padding: 15px 24px; border-radius: 999px; background: #ffd84d; color: #2b2300; font-size: 28px; font-weight: 900; white-space: nowrap; box-shadow: 0 10px 24px rgba(0, 0, 0, .28); }
+  .phones { display: flex; justify-content: center; align-items: flex-end; gap: 24px; }
+  .phone-box { display: grid; gap: 16px; justify-items: center; }
+  .tag { padding: 8px 20px; border-radius: 999px; background: rgba(255, 255, 255, .16); border: 1.5px solid rgba(255, 255, 255, .4); font-size: 25px; font-weight: 700; white-space: nowrap; }
+  .phone { width: 294px; border: 9px solid #0a1413; border-radius: 44px; overflow: hidden; background: #0a1413; box-shadow: 0 30px 60px rgba(0, 0, 0, .5); }
+  .phone img { display: block; width: 100%; }
+  .phone.big { width: 338px; }
+
+  section { padding: 68px 50px; }
+  .over { margin: 0 0 8px; font-size: 27px; font-weight: 800; color: #0f766e; letter-spacing: 1px; }
+  h2 { margin: 0 0 38px; font-size: 60px; line-height: 1.2; font-weight: 900; letter-spacing: 1px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .card { display: flex; gap: 22px; align-items: flex-start; padding: 28px 26px; border-radius: 28px; background: #fff; box-shadow: 0 6px 20px rgba(16, 60, 56, .08); }
+  .icon { flex: 0 0 78px; height: 78px; display: grid; place-items: center; border-radius: 22px; background: #dff3ef; font-size: 42px; }
+  .card b { display: block; font-size: 35px; font-weight: 900; line-height: 1.25; }
+  .card span { display: block; margin-top: 8px; font-size: 26px; line-height: 1.45; color: #47595a; }
+
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding-top: 0; }
+  .show { border-radius: 30px; overflow: hidden; background: #fff; box-shadow: 0 6px 20px rgba(16, 60, 56, .08); }
+  .stage { position: relative; height: 440px; overflow: hidden; background: linear-gradient(160deg, #cfeee8, #e9f6f3); }
+  .sheet { position: absolute; width: 270px; border-radius: 6px; box-shadow: 0 14px 30px rgba(0, 0, 0, .28); }
+  .sheet.a { left: 34px; top: 46px; transform: rotate(-5deg); }
+  .sheet.b { right: 30px; top: 70px; transform: rotate(4deg); }
+  .stage .phone { position: absolute; left: 50%; top: 40px; width: 300px; transform: translateX(-50%); }
+  .show div.text { padding: 28px 30px 34px; }
+  .show h3 { margin: 0 0 12px; font-size: 41px; font-weight: 900; }
+  .show p { margin: 0; font-size: 27px; line-height: 1.55; color: #47595a; }
+  .show p b { color: #0f766e; }
+
+  .free { color: #fff; background: linear-gradient(180deg, #0d615b, #083f3c); }
+  .free .over { color: #ffd84d; }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .point { padding: 30px 16px 32px; border-radius: 26px; background: rgba(255, 255, 255, .1); border: 1.5px solid rgba(255, 255, 255, .22); text-align: center; }
+  .point i { display: block; font-style: normal; font-size: 70px; font-weight: 900; line-height: 1.1; color: #ffd84d; }
+  .point b { display: block; margin: 12px 0 10px; font-size: 33px; font-weight: 900; }
+  .point span { display: block; font-size: 25px; line-height: 1.5; opacity: .9; }
+  .small { margin: 34px 0 0; font-size: 23px; line-height: 1.6; opacity: .75; text-align: center; }
+  footer { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 30px; background: #062f2d; color: #fff; font-size: 27px; font-weight: 800; letter-spacing: 2px; }
+  footer img { width: 50px; height: 50px; border-radius: 13px; }
+  footer span { font-weight: 400; opacity: .7; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+  <div class="hero">
+    <div class="brand"><img src="../../public/icon-512.png" alt=""><div>R.E.N.T<small>Rental Estate, Notes &amp; Tenants</small></div></div>
+    <h1>Every room,<br><em>on one phone</em></h1>
+    <p class="sub">Rent, meters, bills, notices and repairs in one place</p>
+    <div class="badges"><span class="badge">💰 Free to use</span><span class="badge">📱 Do it all by phone</span><span class="badge">🌐 Nothing to install</span></div>
+    <div class="phones">
+      <div class="phone-box"><span class="tag">Meters: type and done</span><div class="phone"><img src="shots/meter-en.png" alt=""></div></div>
+      <div class="phone-box"><span class="tag">Home: what to do today</span><div class="phone big"><img src="shots/home-en.png" alt=""></div></div>
+      <div class="phone-box"><span class="tag">Bills: see who has paid</span><div class="phone"><img src="shots/billing-en.png" alt=""></div></div>
+    </div>
+  </div>
+
+  <section>
+    <p class="over">Features</p>
+    <h2>A landlord's month, all in here</h2>
+    <div class="grid">
+      <div class="card"><div class="icon">🏠</div><div><b>Rooms, contracts</b><span>Move in, renew, move out.<br>Deposit settled for you</span></div></div>
+      <div class="card"><div class="icon">⚡</div><div><b>Meters</b><span>Enter the new reading.<br>Usage and cost appear</span></div></div>
+      <div class="card"><div class="icon">💰</div><div><b>Monthly bills</b><span>See who still owes. Check<br>transfers by screenshot</span></div></div>
+      <div class="card"><div class="icon">⏰</div><div><b>Reminders</b><span>Unpaid rent, leases ending<br>and meters to read</span></div></div>
+      <div class="card"><div class="icon">🛠️</div><div><b>Work orders</b><span>Log repairs and cleaning.<br>Costs become expenses</span></div></div>
+      <div class="card"><div class="icon">📊</div><div><b>Reports</b><span>Monthly income, expenses<br>and net, with CSV export</span></div></div>
+      <div class="card"><div class="icon">🔔</div><div><b>Telegram alerts</b><span>Sent at a set time each day<br>(messages are in Chinese)</span></div></div>
+      <div class="card"><div class="icon">🌗</div><div><b>Any device</b><span>Phone or computer, English<br>or Chinese, light or dark</span></div></div>
+    </div>
+  </section>
+
+  <section class="duo">
+    <div class="show">
+      <div class="stage"><img class="sheet a" src="shots/notice-classic-en.png" alt=""><img class="sheet b" src="shots/notice-blue-en.png" alt=""></div>
+      <div class="text"><h3>A notice in one tap</h3><p>An A4 sheet in <b>ten styles</b>, to print or <b>save as a picture</b>. The title prints in Chinese; you can rename the columns.</p></div>
+    </div>
+    <div class="show">
+      <div class="stage"><div class="phone"><img src="shots/landlord-en.png" alt=""></div></div>
+      <div class="text"><h3>Owner view</h3><p>Occupancy, collection and who still owes, on one page. <b>Read-only</b>, so nothing can be changed by mistake.</p></div>
+    </div>
+  </section>
+
+  <section class="free">
+    <p class="over">Why it is free</p>
+    <h2>No fee, and the data is yours</h2>
+    <div class="three">
+      <div class="point"><i>$0</i><b>No monthly fee</b><span>Runs on Cloudflare's<br>free plan. Room for<br>hundreds of units</span></div>
+      <div class="point"><i>🔒</i><b>Your own copy</b><span>Kept in your account.<br>Others can't see it.<br>Back up any time</span></div>
+      <div class="point"><i>☁️</i><b>Always online</b><span>Your PC can stay off.<br>Open the link, sign in,<br>add it to your phone</span></div>
+    </div>
+    <p class="small">Setting up needs free Cloudflare and GitHub accounts. After that, a phone is enough.</p>
+  </section>
+  <footer><img src="../../public/icon-512.png" alt="">R.E.N.T <span>Rental Estate, Notes &amp; Tenants</span></footer>
+</body>
+</html>

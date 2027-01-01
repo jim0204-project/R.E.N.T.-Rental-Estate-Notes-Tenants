@@ -17,14 +17,16 @@ const call = async (url, method = 'GET', body) => {
 async function seed() {
   for (let i = 0; i < 40; i += 1) { try { await call('/api/health'); break; } catch { await new Promise(r => setTimeout(r, 250)); } }
   const houses = [
-    { name: '幸福大樓', english: 'Maple House', rooms: '201-206 301-306', note: '1. 電費請於 1/10 前連同房租一起繳\n2. 匯款後請截圖傳給管理員\n3. 垃圾車：每週一、三、五晚上 7 點',
+    { name: '幸福大樓', english: 'Maple House', englishNote: '1. Please pay with the rent by Jan 10\n2. Send a screenshot after the transfer\n3. Garbage truck: Mon, Wed, Fri at 7 pm', rooms: '201-206 301-306', note: '1. 電費請於 1/10 前連同房租一起繳\n2. 匯款後請截圖傳給管理員\n3. 垃圾車：每週一、三、五晚上 7 點',
       tenants: [['201', '王小明', 7500], ['202', '陳美玲', 8000], ['203', '林志豪', 7500], ['204', '張雅婷', 8500], ['205', '李建宏', 7500], ['206', '黃淑芬', 9000], ['301', '吳宗翰', 7800], ['302', '劉怡君', 8200], ['303', '蔡佳蓉', 7800], ['305', '楊承恩', 8800], ['306', '周思妤', 9200]] },
-    { name: '陽光套房', english: 'Sunny Court', rooms: '101-106', note: '房租每月 5 日前繳清，謝謝配合',
+    { name: '陽光套房', english: 'Sunny Court', englishNote: 'Rent is due by the 5th. Thank you.', rooms: '101-106', note: '房租每月 5 日前繳清，謝謝配合',
       tenants: [['101', '許家豪', 6500], ['102', '鄭心怡', 6800], ['103', '謝明哲', 6500], ['105', '洪詩涵', 7000]] },
   ];
   let n = 0;
   for (const house of houses) {
-    const property = await call('/api/properties', 'POST', { name: lang === 'en' ? house.english : house.name, electricity_rate: 5, notice_text: house.note });
+    const property = await call('/api/properties', 'POST', { name: lang === 'en' ? house.english : house.name, electricity_rate: 5, notice_text: lang === 'en' ? house.englishNote : house.note });
+    // 公告單的標題固定是中文；欄名可以自己改，英文版示範改成英文的樣子。
+    if (lang === 'en') await call(`/api/properties/${property.id}`, 'PUT', { notice_style: { cols: [['room', 'Room'], ['prev', 'Previous'], ['curr', 'Current'], ['usage', 'Used'], ['fee', 'Amount'], ['note', 'Note']].map(([k, h]) => ({ k, h })) } });
     await call(`/api/properties/${property.id}/rooms/batch`, 'POST', { names: house.rooms });
     const rooms = (await call('/api/rooms')).filter(room => room.property_id === property.id);
     for (const [name, tenant, rent] of house.tenants) {
@@ -53,7 +55,7 @@ async function seed() {
       await call('/api/accounts', 'POST', { room_id: id('201'), type: 'expense', category: '清潔費', amount: 1200, year_month: '2026-12', note: '公共區域清潔' });
     }
   }
-  await call('/api/settings', 'PUT', { notice_contact: '管理員 陳先生　LINE：rent-demo' });
+  await call('/api/settings', 'PUT', { notice_contact: lang === 'en' ? 'Manager: Mr. Chen　LINE: rent-demo' : '管理員 陳先生　LINE：rent-demo' });
   console.log('ready');
 }
 seed().catch(error => { console.error('seed failed', error.message); process.exit(1); });

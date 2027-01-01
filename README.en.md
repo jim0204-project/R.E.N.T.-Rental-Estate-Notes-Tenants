@@ -37,6 +37,12 @@ The interface is available in English and Traditional Chinese (switch it in Sett
 - **Reports**: monthly income and expenses, arrears and deposits, with CSV export.
 - **Owner view**: a read-only page with occupancy and collection progress.
 
+## A look inside
+
+Click the picture for full size. The screens show demo data.
+
+<p align="center"><a href="R.E.N.T%20%E4%BB%8B%E7%B4%B9%E5%9C%96%20English.png"><img src="R.E.N.T%20%E4%BB%8B%E7%B4%B9%E5%9C%96%20English.png" width="560" alt="R.E.N.T introduction: phone screens, features, the electricity notice, the owner view and why it is free"></a></p>
+
 ## Automatic backup
 
 | Where you use it | How it backs up |
