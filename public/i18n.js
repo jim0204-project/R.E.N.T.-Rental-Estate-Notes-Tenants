@@ -90,6 +90,8 @@
       html[lang="en"] .table-wrap th { white-space: normal; letter-spacing: 0; line-height: 1.25; }
       @media (max-width: 480px) { html[lang="en"] .appbar-title strong { font-size: 16px; line-height: 1.15; } html[lang="en"] #appbar-sub { display: none; } }
     </style>`);
+    // 匯出的 CSV 跟著介面語言
+    document.addEventListener('click', event => { const link = event.target.closest?.('a[href^="/api/export/"]'); if (link && !/[?&]lang=/.test(link.href)) link.href += `${link.href.includes('?') ? '&' : '?'}lang=en`; }, true);
     if (!root.RENT_EN) document.write('<script src="/i18n-en.js"><\/script>');
   }
   let current = null;

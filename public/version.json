@@ -1,13 +1,23 @@
 {
-  "version": "1.1.2",
+  "version": "1.2.0",
   "date": "2027-01-01",
   "notes": [
-    "英文介面的更新通知改成顯示英文；使用手冊新增英文版"
+    "電費公告單、匯出的 CSV、Telegram 訊息都能用英文：公告單在公告單頁面選語言，Telegram 在設定選，CSV 跟著介面語言"
   ],
   "notes_en": [
-    "Update notices are shown in English when the interface is in English; the user manual is now available in English"
+    "The electricity notice, CSV files and Telegram messages can now be in English: choose the notice language on the notice page and the Telegram language in Settings; CSV files follow the interface language"
   ],
   "older": [
+    {
+      "version": "1.1.2",
+      "date": "2027-01-01",
+      "notes": [
+        "英文介面的更新通知改成顯示英文；使用手冊新增英文版"
+      ],
+      "notes_en": [
+        "Update notices are shown in English when the interface is in English; the user manual is now available in English"
+      ]
+    },
     {
       "version": "1.1.1",
       "date": "2027-01-01",

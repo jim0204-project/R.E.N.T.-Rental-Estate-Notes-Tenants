@@ -16,6 +16,7 @@ const call = async (url, method = 'GET', body) => {
 };
 async function seed() {
   for (let i = 0; i < 40; i += 1) { try { await call('/api/health'); break; } catch { await new Promise(r => setTimeout(r, 250)); } }
+  await call('/api/settings', 'PUT', { auto_backup: '0' });   // 示範資料不要備份到真正的備份資料夾
   const houses = [
     { name: '幸福大樓', english: 'Maple House', englishNote: '1. Please pay with the rent by Jan 10\n2. Send a screenshot after the transfer\n3. Garbage truck: Mon, Wed, Fri at 7 pm', rooms: '201-206 301-306', note: '1. 電費請於 1/10 前連同房租一起繳\n2. 匯款後請截圖傳給管理員\n3. 垃圾車：每週一、三、五晚上 7 點',
       tenants: [['201', '王小明', 7500], ['202', '陳美玲', 8000], ['203', '林志豪', 7500], ['204', '張雅婷', 8500], ['205', '李建宏', 7500], ['206', '黃淑芬', 9000], ['301', '吳宗翰', 7800], ['302', '劉怡君', 8200], ['303', '蔡佳蓉', 7800], ['305', '楊承恩', 8800], ['306', '周思妤', 9200]] },
@@ -25,8 +26,7 @@ async function seed() {
   let n = 0;
   for (const house of houses) {
     const property = await call('/api/properties', 'POST', { name: lang === 'en' ? house.english : house.name, electricity_rate: 5, notice_text: lang === 'en' ? house.englishNote : house.note });
-    // 公告單的標題固定是中文；欄名可以自己改，英文版示範改成英文的樣子。
-    if (lang === 'en') await call(`/api/properties/${property.id}`, 'PUT', { notice_style: { cols: [['room', 'Room'], ['prev', 'Previous'], ['curr', 'Current'], ['usage', 'Used'], ['fee', 'Amount'], ['note', 'Note']].map(([k, h]) => ({ k, h })) } });
+    if (lang === 'en') await call(`/api/properties/${property.id}`, 'PUT', { notice_style: { lang: 'en' } });
     await call(`/api/properties/${property.id}/rooms/batch`, 'POST', { names: house.rooms });
     const rooms = (await call('/api/rooms')).filter(room => room.property_id === property.id);
     for (const [name, tenant, rent] of house.tenants) {

@@ -23,7 +23,13 @@
     const end = new Date(bill.getFullYear(), bill.getMonth() - 1, 1), start = new Date(bill.getFullYear(), bill.getMonth() - 2, 1);
     return { roc: start.getFullYear() - 1911, from: start.getMonth() + 1, to: end.getMonth() + 1, bill: bill.getMonth() + 1, year: start.getFullYear() };
   }
-  const headText = () => { const p = periodOf(state.ym); return `${$('#n-title').value.trim() || state.property.name} ${p.roc} ${p.from}-${p.to}月 電費表(${p.bill}月繳納電費)`; };
+  // 公告單印哪一種語言：每一棟各自記住；沒選過就跟著介面。
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const noticeLang = () => state.style.lang || T.lang, english = () => noticeLang() === 'en';
+  const headText = () => {
+    const p = periodOf(state.ym), name = $('#n-title').value.trim() || state.property.name;
+    return english() ? `${name} Electricity ${MONTHS[p.from - 1]}–${MONTHS[p.to - 1]} ${p.year} (due in ${MONTHS[p.bill - 1]})` : `${name} ${p.roc} ${p.from}-${p.to}月 電費表(${p.bill}月繳納電費)`;
+  };
 
   // ---------- 樣式與表格內容 ----------
   // gap：各區塊的間隔；colGap：分欄時中間的空隙；big：金額放大幾倍。
@@ -31,17 +37,17 @@
     classic: { name: T('原本格式') }, zebra: { name: T('灰底條紋') }, blue: { name: T('藍色表頭') }, lines: { name: T('綠色橫線'), gap: 1, colGap: 4 }, round: { name: T('橘色圓角'), gap: 2.5 },
     bold: { name: T('黑白強對比') }, amount: { name: T('金額特大'), big: 1.3 }, simple: { name: T('極簡'), gap: 1.5, colGap: 5 }, cards: { name: T('每戶一格'), gap: 2.5, cards: true }, notice: { name: T('公告在上'), gap: 2.5 },
   };
-  // 每一欄可以放的內容：選單上的名稱、印出來的欄名。
+  // 每一欄可以放的內容：選單上的名稱、印出來的欄名（中文、英文）。
   const COLUMNS = {
-    room: [T('房號'), '房號'], prev: [T('上期度數'), '上期度數'], curr: [T('本期度數'), '本期度數'], usage: [T('使用度數'), '使用度數'], rate: [T('每度單價'), '單價'], fee: [T('電費金額'), '金額'],
-    water: [T('水費'), '水費'], total: [T('電費＋水費'), '合計'], tenant: [T('房客（只印姓，例如 王○○）'), '房客'], date: [T('抄表日期'), '抄表日'], due: [T('繳費期限'), '繳費期限'],
-    note: [T('備註（每一列各自打字）'), '備註'], tick: [T('已繳打勾格 □'), '已繳'], sign: [T('簽名（留白）'), '簽名'], text: [T('自己打字（每一間都一樣）'), '說明'], blank: [T('空白'), ''],
+    room: [T('房號'), '房號', 'Room'], prev: [T('上期度數'), '上期度數', 'Previous'], curr: [T('本期度數'), '本期度數', 'Current'], usage: [T('使用度數'), '使用度數', 'Used'], rate: [T('每度單價'), '單價', 'Price'], fee: [T('電費金額'), '金額', 'Amount'],
+    water: [T('水費'), '水費', 'Water'], total: [T('電費＋水費'), '合計', 'Total'], tenant: [T('房客（只印姓，例如 王○○）'), '房客', 'Tenant'], date: [T('抄表日期'), '抄表日', 'Read on'], due: [T('繳費期限'), '繳費期限', 'Due'],
+    note: [T('備註（每一列各自打字）'), '備註', 'Note'], tick: [T('已繳打勾格 □'), '已繳', 'Paid'], sign: [T('簽名（留白）'), '簽名', 'Signature'], text: [T('自己打字（每一間都一樣）'), '說明', 'Details'], blank: [T('空白'), '', ''],
   };
   const DEFAULT_COLUMNS = ['room', 'prev', 'curr', 'usage', 'fee', 'note'].map(k => ({ k }));
   const SUMS = ['usage', 'fee', 'water', 'total'], REPEATABLE = ['text', 'blank'], FROM_BILL = ['water', 'total', 'tenant', 'due'];
   const look = () => LOOKS[state.style.look] || LOOKS.classic;
   const columnsNow = () => (state.style.cols?.length ? state.style.cols : DEFAULT_COLUMNS);
-  const headOf = col => col.h || COLUMNS[col.k][1];
+  const printedName = k => COLUMNS[k][english() ? 2 : 1], headOf = col => col.h || printedName(col.k);
   const round2 = value => Math.round(value * 100) / 100;
   // 一行字大約多寬（中文一個字 1 格、英數半格多一點），用來決定字最大能多大。
   const widthOf = value => [...String(value)].reduce((w, ch) => w + (ch.charCodeAt(0) < 0x2000 ? 0.6 : 1), 0) || 1;
@@ -61,10 +67,11 @@
     const prev = r.prev_reading, curr = r.curr_reading, usage = prev == null || curr == null ? null : round2(curr - prev);
     const amount = usage == null || usage < 0 ? null : r.fee ?? round2(usage * Number(r.rate)), fee = amount == null ? null : Math.round(amount);
     const bill = state.bills.get(r.room_id), water = bill ? Math.round(Number(bill.water_fee) || 0) : null;
+    const dayText = (m, d) => (english() ? `${MONTHS[m - 1]} ${d}` : `${m}/${d}`);
     const day = Number(bill?.rent_due_day) || 0, [year, month] = state.ym.split('-').map(Number);
     return { room: r.room_name, prev, curr, usage, rate: r.rate, fee, water, total: fee == null ? null : fee + (water || 0),
-      tenant: bill?.tenant_name ? `${[...bill.tenant_name][0]}○○` : '', date: r.reading_date ? `${Number(r.reading_date.slice(5, 7))}/${Number(r.reading_date.slice(8, 10))}` : '',
-      due: day ? `${month}/${Math.min(day, new Date(year, month, 0).getDate())}` : '' };
+      tenant: bill?.tenant_name ? `${[...bill.tenant_name][0]}${/^[A-Za-z]/.test(bill.tenant_name) ? '.' : '○○'}` : '', date: r.reading_date ? dayText(Number(r.reading_date.slice(5, 7)), Number(r.reading_date.slice(8, 10))) : '',
+      due: day ? dayText(month, Math.min(day, new Date(year, month, 0).getDate())) : '' };
   }
   // 把每一列變成一格一格的文字，表格和「每戶一格」共用。
   function gridOf(cols, lines, byId) {
@@ -75,7 +82,7 @@
       const values = all.get(line.r);
       return { kind: line.k || 'room', cells: cols.map((col, i) => {
         if (line.k === 'blank') return '';
-        if (line.k === 'sum') return SUMS.includes(col.k) ? num(round2([...all.values()].reduce((sum, x) => sum + (Number(x[col.k]) || 0), 0))) : i === sumAt ? '合計' : '';
+        if (line.k === 'sum') return SUMS.includes(col.k) ? num(round2([...all.values()].reduce((sum, x) => sum + (Number(x[col.k]) || 0), 0))) : i === sumAt ? printedName('total') : '';
         if (['prev', 'curr', 'rate', ...SUMS].includes(col.k)) return num(values[col.k]);
         return { note: line.t, tick: '□', text: col.t }[col.k] ?? (['sign', 'blank', 'note', 'text'].includes(col.k) ? '' : values[col.k]);
       }) };
@@ -98,7 +105,7 @@
       if (row.kind === 'text') return `<div class="n-card words" style="height:${cardH}mm">${esc(row.text)}</div>`;
       if (row.kind === 'blank') return `<div class="n-card empty" style="height:${cardH}mm"></div>`;
       const shown = cols.map((col, i) => [col, row.cells[i]]).filter(([col, value], i) => i !== top && (row.kind !== 'sum' || SUMS.includes(col.k)));
-      return `<div class="n-card" style="height:${cardH}mm"><div class="c-top">${esc(row.kind === 'sum' ? '合計' : row.cells[top])}</div>${shown.map(([col, value]) => `<div class="c-line"><span>${esc(headOf(col))}</span><b class="${cellClass(col, { ...row, hasTotal }, value)}">${esc(value)}</b></div>`).join('')}</div>`;
+      return `<div class="n-card" style="height:${cardH}mm"><div class="c-top">${esc(row.kind === 'sum' ? printedName('total') : row.cells[top])}</div>${shown.map(([col, value]) => `<div class="c-line"><span>${esc(headOf(col))}</span><b class="${cellClass(col, { ...row, hasTotal }, value)}">${esc(value)}</b></div>`).join('')}</div>`;
     };
     return `<div class="n-cards" style="grid-template-columns:repeat(${across},1fr);font-size:${font}mm">${grid.map(card).join('')}</div>`;
   }
@@ -354,7 +361,7 @@
     $('#n-title').placeholder = state.property.name;
     state.style = { ...style, title: style.title || {}, note: style.note || {} };
     editor.set(readJson(state.property.notice_rich, null) || (state.property.notice_text ? [{ t: state.property.notice_text }] : []));
-    showTitleImage(); showTableTools();
+    showTitleImage(); drawLooks(); showTableTools();
     $('#n-looks').scrollLeft = $('[aria-pressed=true]').offsetLeft - $('#n-looks').offsetLeft - 40; // 手機上直接看得到現在選的樣式
     state.saved = JSON.stringify(noticeBody());
     history.replaceState(null, '', `${location.pathname}?ym=${state.ym}&property_id=${state.property.id}`);
@@ -459,6 +466,12 @@
       <span class="n-note"><span class="n-text">公告內容</span></span><span class="n-foot" style="height:16mm;font-size:8mm">聯絡資訊</span></span></span>${style.name}</button>`).join('');
   }
   drawLooks();
+  $('#n-lang').addEventListener('click', event => {
+    const button = event.target.closest('[data-lang]');
+    if (!button || !state.property) return;
+    state.style.lang = button.dataset.lang;
+    drawLooks(); showTableTools(); changed();
+  });
   $('#n-looks').addEventListener('click', event => {
     const button = event.target.closest('[data-look]');
     if (!button || !state.property) return;
@@ -469,8 +482,9 @@
   function showTableTools() {
     const now = state.style.look || 'classic', cols = columnsNow(), lines = linesNow(), names = new Map(state.rows.map(r => [r.room_id, r.room_name])), hasNoteColumn = cols.some(col => col.k === 'note');
     document.querySelectorAll('[data-look]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.look === now)));
+    document.querySelectorAll('[data-lang]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lang === noticeLang())));
     $('#n-cols').innerHTML = cols.map((col, i) => T`<div class="pick" data-i="${i}"><span>第 ${i + 1} 欄</span><select aria-label="第 ${i + 1} 欄放什麼">${optionsOf(Object.entries(COLUMNS).map(([key, [name]]) => [key, name]), col.k)}</select>
-      <input data-key="h" maxlength="12" value="${esc(col.h || '')}" placeholder="欄名：${esc(COLUMNS[col.k][1] || T('不寫'))}" aria-label="第 ${i + 1} 欄的欄名"><button type="button" aria-label="刪掉第 ${i + 1} 欄"${cols.length === 1 ? ' disabled' : ''}>✕</button>
+      <input data-key="h" maxlength="12" value="${esc(col.h || '')}" placeholder="欄名：${esc(printedName(col.k) || T('不寫'))}" aria-label="第 ${i + 1} 欄的欄名"><button type="button" aria-label="刪掉第 ${i + 1} 欄"${cols.length === 1 ? ' disabled' : ''}>✕</button>
       ${col.k === 'text' ? T`<input class="wide" data-key="t" maxlength="16" value="${esc(col.t || '')}" placeholder="每一間都印這幾個字" aria-label="第 ${i + 1} 欄的文字">` : ''}</div>`).join('');
     $('#n-col-add').disabled = cols.length >= 9;
     const choices = value => T`<optgroup label="房間">${optionsOf(state.rows.map(r => [r.room_id, r.room_name]), value)}</optgroup><optgroup label="其他">${optionsOf([['sum', T('合計')], ['blank', T('空白列')], ['text', T('自己打字')], ['hide', T('不印這一列')]], value)}</optgroup>`;
@@ -516,14 +530,14 @@
   $('#n-all').addEventListener('click', () => guard(async () => {
     const others = state.properties.filter(property => property !== state.property);
     if (!others.length) { say(T('目前只有這一棟')); return; }
-    if (!confirm(T`把這個樣式和欄位也套用到：${others.map(property => property.name).join(T('、'))}？\n（標題、公告內容、每一列的設定不會動）`)) return;
+    if (!confirm(T`把這個樣式、欄位和語言也套用到：${others.map(property => property.name).join(T('、'))}？\n（標題、公告內容、每一列的設定不會動）`)) return;
     await saveProperty();
-    const { look: chosen, cols } = state.style;
+    const { look: chosen, cols, lang } = state.style;
     for (const property of others) {
-      const { look: oldLook, cols: oldCols, ...rest } = readJson(property.notice_style, {});
-      Object.assign(property, await api(`/api/properties/${property.id}`, { method: 'PUT', body: { notice_style: { ...rest, ...(chosen && { look: chosen }), ...(cols && { cols }) } } }));
+      const { look: oldLook, cols: oldCols, lang: oldLang, ...rest } = readJson(property.notice_style, {});
+      Object.assign(property, await api(`/api/properties/${property.id}`, { method: 'PUT', body: { notice_style: { ...rest, ...(chosen && { look: chosen }), ...(cols && { cols }), ...(lang && { lang }) } } }));
     }
-    say(T('✓ 每一棟都改成這個樣式和欄位了'));
+    say(T('✓ 每一棟都改成這個樣式、欄位和語言了'));
   }));
 
   $('#n-title').addEventListener('input', changed);

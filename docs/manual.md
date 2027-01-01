@@ -51,7 +51,10 @@ The **Manager | Owner** switch is at the top right of every page, and also under
 ## English and Chinese interface
 
 - On a computer, open **Settings → Preferences**. On a phone, open **More → Settings**. You can also switch at the bottom of the sign-in page. Each device remembers its own choice; the default is Chinese.
-- Only the app's own text changes. Names, notes and anything else you typed stay as they are. The printed electricity notice, CSV files and Telegram messages are in Chinese.
+- Only the app's own text changes. Names, notes and anything else you typed stay as they are. 
+- **CSV files** use the interface language of the device you export from.
+- **Electricity notice**: choose the language on the notice page. Each property remembers its own; until you choose, it follows the interface. Column names and text you typed are printed as they are.
+- **Telegram**: choose **Message language** in the Telegram settings.
 
 ## Main rules
 
@@ -80,7 +83,7 @@ The **Manager | Owner** switch is at the top right of every page, and also under
 ## Telegram
 
 Under **Settings → Telegram**: create a bot with @BotFather and copy its token → paste it in → press **Start** in the chat with your bot → **Find Chat ID** → **Save** → **Send a test message**.
-The token is kept only in your own database and is never shown again by the app or its API. Messages are in Chinese.
+The token is kept only in your own database and is never shown again by the app or its API. Messages can be in English or Chinese.
 
 ## Backup and restore (cloud version)
 

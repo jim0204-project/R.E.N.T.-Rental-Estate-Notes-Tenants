@@ -252,6 +252,20 @@ async function main() {
   telegramCalls.length = 0;
   await request('/api/telegram/send-now', { method: 'POST', body: {} });
   check(telegramCalls.length === 1 && telegramCalls[0].body.text.includes('309') && !telegramCalls[0].body.text.includes('林快到'), 'tenant names should be removable from telegram messages');
+  // 英文訊息：標題、說明、日期都換，房子和房客的名字不動；不含姓名的設定一樣有效
+  await expectFailure('/api/settings', { method: 'PUT', body: { telegram_lang: 'fr' } }, 400);
+  await request('/api/settings', { method: 'PUT', body: { telegram_lang: 'en', telegram_include_names: '1' } });
+  telegramCalls.length = 0;
+  await request('/api/telegram/test', { method: 'POST', body: {} });
+  await request('/api/telegram/send-now', { method: 'POST', body: {} });
+  await request('/api/settings', { method: 'PUT', body: { telegram_include_names: '0' } });
+  await request('/api/telegram/send-now', { method: 'POST', body: {} });
+  const [enTest, enDigest, enNoNames] = telegramCalls.map(call => call.body.text);
+  const own = (await request('/api/notifications')).items.map(x => x.tenant_name).concat((await request('/api/properties')).map(x => x.name)).filter(Boolean);
+  const leftover = own.reduce((text, name) => text.replaceAll(name, ''), `${enTest}${enDigest}`).replaceAll('　', '');
+  check(/^✅ R\.E\.N\.T: Telegram is set up/.test(enTest) && /R\.E\.N\.T reminders, [A-Z][a-z]{2} \d/.test(enDigest) && /lease ends in/.test(enDigest) && !/[\u3400-\u9fff]/.test(leftover), `the English digest should have no Chinese: ${enDigest}`);
+  check(enDigest.includes('林快到') && enNoNames.includes('309') && !enNoNames.includes('林快到'), 'names can be left out of the English digest too');
+  await request('/api/settings', { method: 'PUT', body: { telegram_lang: 'zh' } });
   saved_settings = await request('/api/settings', { method: 'PUT', body: { telegram_bot_token_clear: true } });
   check(saved_settings.telegram_bot_token_set === '0', 'token should be removable');
 
@@ -820,6 +834,8 @@ async function main() {
   check(styled.notice_style === JSON.stringify({ title: { c: '#1d4ed8', s: 3, img: picture.id, h: 20 }, note: { s: 1.2 } }) && styled.notice_title === '測試社區', `the title style should be kept: ${styled.notice_style}`);
   check((await request(`/api/properties/${noticeProp}`, { method: 'PUT', body: { electricity_rate: 5 } })).notice_rich === styled.notice_rich, 'editing a house must keep the notice styles');
   // 版面：樣式、每一欄、每一列放什麼；不認得的丟掉。
+  const noticeLangOf = async lang => JSON.parse((await request(`/api/properties/${noticeProp}`, { method: 'PUT', body: { notice_style: { lang } } })).notice_style).lang;
+  check(await noticeLangOf('en') === 'en' && await noticeLangOf('fr') === undefined, 'the notice language is kept for each property');
   const laid = JSON.parse((await request(`/api/properties/${noticeProp}`, { method: 'PUT', body: { notice_style: { look: 'blue', cols: [{ k: 'room', h: '房間' }, { k: 'evil' }, { k: 'water' }, { k: 'text', t: '月底前繳', x: 1 }], rows: [{ r: noteRoom.id, t: '免收' }, { k: 'sum', t: 'x' }, { k: 'text', t: '以下空白' }, { k: 'zzz' }, null], off: ['7', 'a', 7] } } })).notice_style);
   check(JSON.stringify(laid) === JSON.stringify({ title: {}, note: {}, look: 'blue', cols: [{ k: 'room', h: '房間' }, { k: 'water' }, { k: 'text', t: '月底前繳' }], rows: [{ r: noteRoom.id, t: '免收' }, { k: 'sum' }, { k: 'text', t: '以下空白' }], off: [7] }), `the notice layout should be cleaned: ${JSON.stringify(laid)}`);
   check((await request(`/api/properties/${noticeProp}`, { method: 'PUT', body: { notice_style: { look: 'x"><b>' } } })).notice_style === JSON.stringify({ title: {}, note: {} }), 'an unknown notice look should fall back to the original one');
@@ -912,6 +928,18 @@ async function main() {
   const seTwo = await seCase('SE-5', `${shiftYm(thisYm, seFrom)}-01`, [shiftYm(thisYm, seFrom), shiftYm(thisYm, seFrom + 1)], {});
   check(seTwo[0] === -1000 && seTwo[1] === 13000, `the same when the tenant pays extra: ${seTwo}`);
   await expectFailure('/api/move-outs', { method: 'POST', body: { lease_id: (await seIn('SE-3')).lease_id, items: [{ label: '錯', amount: -5 }] } }, 400);
+
+  // --- 英文 CSV：欄名、狀態、類型換成英文，使用者輸入的內容不動，數字和中文版完全一樣
+  const csvOf = async url => { const r = await fetch(base + url, { headers: auth }); return { name: decodeURIComponent(r.headers.get('content-disposition')), rows: (await r.text()).replace(/^\uFEFF/, '').split('\r\n') }; };
+  const exportUrls = [`/api/export/billing?ym=${thisYm}`, `/api/export/accounts?ym=${thisYm}`, '/api/export/rooms', '/api/export/work-orders',
+    ...['monthly_billing', 'unpaid', 'account_items', 'deposits', 'leases_expiring', 'move_ins', 'move_outs', 'work_orders', 'work_orders_open'].map(type => `/api/export/report?type=${type}&ym=${thisYm}`)];
+  for (const url of exportUrls) {
+    const zh = await csvOf(url), en = await csvOf(`${url}${url.includes('?') ? '&' : '?'}lang=en`), digits = list => list.slice(1).join('\n').replace(/[^0-9\n]/g, '');
+    check(/[\u3400-\u9fff]/.test(zh.rows[0]) && !/[\u3400-\u9fff]/.test(en.rows[0]) && !/[\u3400-\u9fff]/.test(en.name) && en.rows[0].split(',').length === zh.rows[0].split(',').length, `English headings and file name: ${url} ${en.rows[0]}`);
+    check(en.rows.length === zh.rows.length && digits(en.rows) === digits(zh.rows), `the English file must hold the same rows and numbers: ${url}`);
+  }
+  const enBilling = (await csvOf(`${exportUrls[0]}&lang=en`)).rows.join('\n');
+  check(/,(Yes|No),/.test(enBilling) && !/,(是|否),|已繳清|未繳/.test(enBilling), 'statuses in the English file should be English');
 
   // --- 刪除測試房客：沒有帳務的舊租約一起刪；有帳務的整個不動
   await request(`/api/properties/${property.id}/rooms/batch`, { method: 'POST', body: { names: 'DT-1' } });

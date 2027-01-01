@@ -437,7 +437,7 @@ pageLoaders.settings = async function loadSettingsPage() {
   const n = await api('/api/settings/network-info');
   const cloud = Boolean(n.cloud);
   $('#language').innerHTML = `<div class="form-row"><label>${T('語言 Language')}</label></div><div class="filters">${[['zh', '中文'], ['en', 'English']].map(([value, name]) => `<button type="button" class="btn${value === T.lang ? ' primary' : ''}" data-up="language" data-value="${value}" aria-pressed="${value === T.lang}">${name}</button>`).join('')}</div>`
-    + T('<p class="hint">只改這台裝置的畫面。列印的公告單、CSV 檔與 Telegram 訊息維持中文。</p>');
+    + T('<p class="hint">只改這台裝置的畫面和匯出的 CSV 檔。公告單的語言在公告單頁面選，Telegram 的在 Telegram 設定選。</p>');
   upIsCloud = cloud;
   const rows = cloud ? [[T('手機、電腦都用這個'), n.publicUrl]]
     : [[T('手機版（Tailscale，出門在外用）'), n.tailscaleMobileUrl || T('尚未偵測到 Tailscale，請確認這台電腦的 Tailscale 已連線')], [T('手機版（家中 Wi-Fi）'), n.lanMobileUrl || T('尚未偵測到區網 IP')],
@@ -463,6 +463,7 @@ pageLoaders.settings = async function loadSettingsPage() {
     + field(T('每日推播'), select('tg-enabled', asOptions([['1', T('啟用')], ['0', T('停用')]]), s.telegram_enabled || '0'))
     + field(T('推播時間'), input('tg-time', 'time', s.telegram_notify_time || '09:00'), T('累積欠租兩個月、逾期未繳、月底收租檢查、抄表、合約快到期（一次）'))
     + field(T('訊息內容'), select('tg-names', asOptions([['1', T('包含房客姓名')], ['0', T('只顯示房號，不含姓名')]]), s.telegram_include_names ?? '1'))
+    + field(T('訊息語言'), select('tg-lang', asOptions([['zh', '中文'], ['en', 'English']]), s.telegram_lang || (tokenSet ? 'zh' : T.lang)))
     + T`<div class="btn-row"><button class="btn primary" type="button" data-up="tg-save">儲存</button><button class="btn" type="button" data-up="tg-test">傳送測試訊息</button><button class="btn" type="button" data-up="tg-send">立即推播目前的提醒</button>${tokenSet ? T('<button class="btn danger" type="button" data-up="tg-clear">移除 Token</button>') : ''}</div>`
     + (s.telegram_last_error ? T`<p class="hint" style="color:var(--game-red)">上次推播失敗：${esc(s.telegram_last_error)}</p>` : s.telegram_last_run ? T`<p class="hint">上次自動推播檢查：${esc(s.telegram_last_run)}</p>` : '');
   await upLoadBackups(true);
@@ -572,7 +573,7 @@ async function saveSettings() {
 }
 async function saveTelegram(silent = false) {
   const token = val('tg-token').trim();
-  const body = { telegram_chat_id: val('tg-chat').trim(), telegram_enabled: val('tg-enabled'), telegram_notify_time: val('tg-time') || '09:00', telegram_include_names: val('tg-names'), ...(token && { telegram_bot_token: token }) };
+  const body = { telegram_chat_id: val('tg-chat').trim(), telegram_enabled: val('tg-enabled'), telegram_notify_time: val('tg-time') || '09:00', telegram_include_names: val('tg-names'), telegram_lang: val('tg-lang'), ...(token && { telegram_bot_token: token }) };
   await api('/api/settings', { method: 'PUT', body });
   if (!silent) { toast(T('Telegram 設定已儲存')); await pageLoaders.settings(); }
 }

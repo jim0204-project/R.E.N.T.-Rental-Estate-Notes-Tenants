@@ -252,7 +252,7 @@ async function renderSettings() {
   setAppbar(T('設定'), T('語言、提醒、預設值、Telegram'));
   const s = await api('/api/settings');
   const tokenSet = s.telegram_bot_token_set === '1';
-  $('#view').innerHTML = T`${backHtml}<h2>語言 Language</h2>${choiceHtml('language', [['zh', '中文'], ['en', 'English']], T.lang)}<p class="small muted">只改這台裝置的畫面。列印的公告單、CSV 檔與 Telegram 訊息維持中文。</p><h2>提醒與預設值</h2><div class="card">
+  $('#view').innerHTML = T`${backHtml}<h2>語言 Language</h2>${choiceHtml('language', [['zh', '中文'], ['en', 'English']], T.lang)}<p class="small muted">只改這台裝置的畫面和匯出的 CSV 檔。公告單的語言在公告單頁面選，Telegram 的在 Telegram 設定選。</p><h2>提醒與預設值</h2><div class="card">
       <div class="two">${fieldHtml(T('合約到期前幾天告知'), numberInput('st-notify', s.lease_notify_days || 30), T('填 0 就不告知'))}${fieldHtml(T('偶數月幾號起提醒抄表'), numberInput('st-meter', s.meter_remind_day || 25))}</div>
       <div class="two">${fieldHtml(T('預設電費單價'), numberInput('st-rate', s.default_electricity_rate), T('元／度'))}${fieldHtml(T('預設每月繳租日'), numberInput('st-due', s.default_rent_due_day))}</div>
       <button type="button" class="btn primary block" data-do="settings-save">儲存</button></div>
@@ -263,6 +263,7 @@ async function renderSettings() {
       <button type="button" class="btn block sm" data-do="tg-detect" style="margin-bottom:12px">偵測 Chat ID</button>
       <div class="two">${fieldHtml(T('每日推播'), selectHtml('tg-enabled', [['1', T('啟用')], ['0', T('停用')]], s.telegram_enabled || '0'))}${fieldHtml(T('推播時間'), inputHtml('tg-time', 'time', s.telegram_notify_time || '09:00'))}</div>
       ${fieldHtml(T('訊息內容'), selectHtml('tg-names', [['1', T('包含房客姓名')], ['0', T('只顯示房號')]], s.telegram_include_names ?? '1'))}
+      ${fieldHtml(T('訊息語言'), selectHtml('tg-lang', [['zh', '中文'], ['en', 'English']], s.telegram_lang || (tokenSet ? 'zh' : T.lang)))}
       ${s.telegram_last_error ? T`<p class="small amount out">上次推播失敗：${esc(s.telegram_last_error)}</p>` : ''}
       <button type="button" class="btn primary block" data-do="tg-save">儲存</button>
       <div class="two" style="margin-top:10px"><button type="button" class="btn sm" data-do="tg-test">傳送測試訊息</button><button type="button" class="btn sm" data-do="tg-send">推播目前的提醒</button></div>
@@ -270,7 +271,7 @@ async function renderSettings() {
     <h2>程式版本</h2><div class="card" id="version-info"></div>`;
   SiteTools.mountVersion($('#version-info'));
 }
-const saveTelegram = () => api('/api/settings', { method: 'PUT', body: { telegram_chat_id: val('tg-chat'), telegram_enabled: val('tg-enabled'), telegram_notify_time: val('tg-time') || '09:00', telegram_include_names: val('tg-names'), ...(val('tg-token') && { telegram_bot_token: val('tg-token') }) } });
+const saveTelegram = () => api('/api/settings', { method: 'PUT', body: { telegram_chat_id: val('tg-chat'), telegram_enabled: val('tg-enabled'), telegram_notify_time: val('tg-time') || '09:00', telegram_include_names: val('tg-names'), telegram_lang: val('tg-lang'), ...(val('tg-token') && { telegram_bot_token: val('tg-token') }) } });
 
 // ---------- 備份 ----------
 async function renderBackup() {

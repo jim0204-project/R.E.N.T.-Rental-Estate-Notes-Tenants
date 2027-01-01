@@ -5,6 +5,12 @@
 //   platform — now()/today()、health()、sendPage()、xlsx()、backups、networkInfo()、telegramApiBase
 const crypto = require('crypto');
 const { SCHEMA_VERSION, mergeWorkOrders } = require('./schema');
+const { create: createText } = require('../public/i18n');
+require('../public/i18n-en');
+// 匯出的 CSV 與 Telegram 訊息的英文，和畫面用同一份對照表。exact：整句一樣才翻，使用者自己打的字不動。
+let englishText = null;
+const english = () => (englishText = englishText || Object.assign(createText(globalThis.RENT_EN), { exact: value => globalThis.RENT_EN.server[value] ?? globalThis.RENT_EN.ui[value] ?? value }));
+const EN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 module.exports = function createApi({ app, db, platform }) {
 const ROOM_STATUSES = ['vacant', 'reserved', 'occupied', 'lease_expiring', 'move_out_pending', 'settlement_pending', 'cleaning', 'repairing', 'inactive'];
@@ -950,13 +956,13 @@ const noticeImageId = value => (Number.isInteger(Number(value)) && Number(value)
 // 公告單的版面：樣式名稱、每一欄放什麼（h 欄名、t 固定文字）、每一列放什麼（r 房間，或 k 合計／空白／文字）、不印的房間。
 const NOTICE_LOOKS = ['zebra', 'blue', 'lines', 'round', 'bold', 'amount', 'simple', 'cards', 'notice'];
 const NOTICE_COLUMNS = ['room', 'prev', 'curr', 'usage', 'rate', 'fee', 'water', 'total', 'tenant', 'date', 'due', 'note', 'tick', 'sign', 'text', 'blank'];
-function noticeLayout({ look, cols, rows, off }) {
+function noticeLayout({ look, cols, rows, off, lang }) {
   const short = (key, value, size) => { const t = String(value ?? '').trim().slice(0, size); return t && { [key]: t }; };
   const ids = list => (Array.isArray(list) ? [...new Set(list.map(Number))].filter(id => Number.isInteger(id) && id > 0).slice(0, 500) : []);
   const columns = (Array.isArray(cols) ? cols : []).filter(col => NOTICE_COLUMNS.includes(col?.k)).slice(0, 9).map(col => ({ k: col.k, ...short('h', col.h, 12), ...(col.k === 'text' && short('t', col.t, 16)) }));
   const lines = (Array.isArray(rows) ? rows : []).slice(0, 500).map(row => (ids([row?.r]).length ? { r: Number(row.r), ...short('t', row.t, 16) } : ['sum', 'blank', 'text'].includes(row?.k) ? { k: row.k, ...(row.k === 'text' && short('t', row.t, 60)) } : null)).filter(Boolean);
   const hidden = ids(off);
-  return { ...(NOTICE_LOOKS.includes(look) && { look }), ...(columns.length && { cols: columns }), ...(lines.length && { rows: lines }), ...(hidden.length && { off: hidden }) };
+  return { ...(NOTICE_LOOKS.includes(look) && { look }), ...(columns.length && { cols: columns }), ...(lines.length && { rows: lines }), ...(hidden.length && { off: hidden }), ...(['zh', 'en'].includes(lang) && { lang }) };
 }
 function noticeValues(body, existing) {
   const values = { notice_title: text(body.notice_title, existing?.notice_title ?? '').slice(0, 60), notice_text: text(body.notice_text, existing?.notice_text ?? '').slice(0, 2000),
@@ -2487,6 +2493,7 @@ app.get('/api/overview', (req, res) => {
 
 // 報表：columns 是欄名，rows 產生每一列。畫面預覽與 CSV 匯出共用。
 const place = x => [x.property_name, x.room_name];
+const noteText = (x, lang) => (lang === 'en' && x.source_type !== 'manual' ? english().server(x.note) : x.note);   // 系統自動寫的備註才翻
 const billingReportRows = (ym, query) => (query.property_id ? [query.property_id] : db.prepare('SELECT id FROM properties ORDER BY id').all().map(x => x.id)).flatMap(id => getBillingRows(ym, id).rows);
 const orderCells = x => [x.date, x.completed_date || '', ...place(x), ORDER_TYPES[x.type] || x.type, x.title, x.note, x.cost, ORDER_STATUS[x.status] || x.status, x.is_billable ? '是' : '否'];
 const REPORTS = {
@@ -2501,11 +2508,11 @@ const REPORTS = {
   },
   account_items: {
     columns: ['月份', '日期', '房源', '房號', '房客姓名', '類型', '項目', '金額', '備註', '建立時間'],
-    rows: (ym, query) => getAccountItems(query).map(x => [x.year_month, x.item_date || '', ...place(x), x.tenant_name, x.type === 'income' ? '收入' : '支出', x.category, x.amount, x.note, x.created_at]),
+    rows: (ym, query) => getAccountItems(query).map(x => [x.year_month, x.item_date || '', ...place(x), x.tenant_name, x.type === 'income' ? '收入' : '支出', x.category, x.amount, noteText(x, query.lang), x.created_at]),
   },
   deposits: {
     columns: ['月份', '房源', '房號', '房客', '類型', '金額', '備註', '建立時間'],
-    rows: (ym, query) => getAccountItems(query).filter(x => ['簽約押金', '訂金', '退租押金', '押金抵欠款', '退租補收', '代墊退還'].includes(x.category)).map(x => [x.year_month, ...place(x), x.tenant_name, x.category, x.amount, x.note, x.created_at]),
+    rows: (ym, query) => getAccountItems(query).filter(x => ['簽約押金', '訂金', '退租押金', '押金抵欠款', '退租補收', '代墊退還'].includes(x.category)).map(x => [x.year_month, ...place(x), x.tenant_name, x.category, x.amount, noteText(x, query.lang), x.created_at]),
   },
   leases_expiring: {
     columns: ['房源', '房號', '房客', '開始日', '結束日', '剩餘天數', '月租', '押金', '狀態'],
@@ -2552,8 +2559,9 @@ const saveSetting = (key, value) => db.prepare('INSERT INTO app_settings (key,va
 app.get('/api/settings', (req, res) => res.json(publicSettings()));
 app.put('/api/settings', (req, res) => {
   const allowed = ['default_electricity_rate', 'electricity_rule', 'default_rent_due_day', 'theme', 'backup_location',
-    'lease_notify_days', 'meter_remind_day', 'auto_backup', 'backup_time', 'backup_keep', 'telegram_enabled', 'telegram_chat_id', 'telegram_notify_time', 'telegram_include_names', 'notice_contact'];
+    'lease_notify_days', 'meter_remind_day', 'auto_backup', 'backup_time', 'backup_keep', 'telegram_enabled', 'telegram_chat_id', 'telegram_notify_time', 'telegram_include_names', 'telegram_lang', 'notice_contact'];
   const body = req.body || {};
+  if (body.telegram_lang !== undefined && !['zh', 'en'].includes(body.telegram_lang)) bad('訊息語言無效');
   for (const [key, label] of [['telegram_notify_time', '通知'], ['backup_time', '備份']]) if (body[key] !== undefined && !/^([01]\d|2[0-3]):[0-5]\d$/.test(String(body[key]))) bad(`${label}時間格式應為 HH:MM`);
   if (body.backup_keep !== undefined && !(Number.isInteger(Number(body.backup_keep)) && Number(body.backup_keep) >= 1 && Number(body.backup_keep) <= 365)) bad('保留份數應為 1～365');
   const backupProblem = text(body.backup_location) ? platform.backups.locationProblem(text(body.backup_location)) : '';
@@ -2598,18 +2606,19 @@ function notificationStageKey(item, data) {
   if (item.type === 'unpaid') return `${item.key}-${Math.floor(epochDays / 7)}`;
   return item.key;
 }
-function telegramDigest(data, items, includeNames) {
+function telegramDigest(data, items, includeNames, lang) {
   const icons = { arrears: '🔴', lease_expiring: '⏰', lease_starting: '🔑', meter_due: '⚡', unpaid: '💰', month_check: '📋' };
-  const lines = [`🏠 R.E.N.T 通知 ${Number(data.today.slice(5, 7))}/${Number(data.today.slice(8, 10))}`];
+  const en = lang === 'en' ? english() : null, month = Number(data.today.slice(5, 7)), day = Number(data.today.slice(8, 10)), bar = en ? ' | ' : '｜';
+  const lines = [en ? `🏠 R.E.N.T reminders, ${EN_MONTHS[month - 1]} ${day}` : `🏠 R.E.N.T 通知 ${month}/${day}`];
   for (const item of items) {
-    let detail = item.detail || '';
-    if (!includeNames && item.tenant_name) detail = detail.split('｜').filter(part => part !== item.tenant_name).join('｜');
-    lines.push(`${icons[item.type] || '•'} ${item.title}${detail ? `\n　${detail}` : ''}`);
+    let detail = en ? en.list(item.detail || '') : item.detail || '';
+    if (!includeNames && item.tenant_name) detail = detail.split(bar).filter(part => part !== item.tenant_name).join(bar);
+    lines.push(`${icons[item.type] || '•'} ${en ? en.server(item.title) : item.title}${detail ? `\n　${detail}` : ''}`);
   }
   let message = '';
   let shown = 0;
   for (const line of lines) { if ((message + line).length > 3500) break; message += (message ? '\n' : '') + line; shown += 1; }
-  if (shown < lines.length) message += `\n…還有 ${lines.length - shown} 項，請開啟系統查看`;
+  if (shown < lines.length) message += en ? `\n…and ${lines.length - shown} more. Open R.E.N.T to see them.` : `\n…還有 ${lines.length - shown} 項，請開啟系統查看`;
   return message;
 }
 async function pushTelegramNotifications({ onlyNew = true } = {}) {
@@ -2619,7 +2628,7 @@ async function pushTelegramNotifications({ onlyNew = true } = {}) {
   const staged = data.items.map(item => ({ item, stage: notificationStageKey(item, data) }));
   const fresh = onlyNew ? staged.filter(x => !db.prepare("SELECT 1 FROM notification_log WHERE key=? AND channel='telegram'").get(x.stage)) : staged;
   if (!fresh.length) return { sent: false, count: 0, pending_total: data.items.length };
-  await telegramCall('sendMessage', { chat_id: text(settings.telegram_chat_id), text: telegramDigest(data, fresh.map(x => x.item), settings.telegram_include_names !== '0'), disable_web_page_preview: true }, settings.telegram_bot_token);
+  await telegramCall('sendMessage', { chat_id: text(settings.telegram_chat_id), text: telegramDigest(data, fresh.map(x => x.item), settings.telegram_include_names !== '0', settings.telegram_lang), disable_web_page_preview: true }, settings.telegram_bot_token);
   const log = db.prepare("INSERT INTO notification_log (key,channel,sent_at) VALUES (?, 'telegram', ?) ON CONFLICT(key) DO UPDATE SET sent_at=excluded.sent_at");
   transaction(() => fresh.forEach(x => log.run(x.stage, now())));
   return { sent: true, count: fresh.length, pending_total: data.items.length };
@@ -2642,7 +2651,9 @@ app.post('/api/telegram/test', asyncRoute(async req => {
   const settings = getSettingsMap();
   const chatId = text(req.body?.chat_id) || text(settings.telegram_chat_id);
   if (!chatId) bad('請先輸入 Chat ID');
-  await telegramCall('sendMessage', { chat_id: chatId, text: `✅ R.E.N.T：Telegram 通知設定成功\n之後每天 ${settings.telegram_notify_time || '09:00'} 會把欠租、抄表、收租檢查等提醒傳到這裡。` }, text(req.body?.token) || settings.telegram_bot_token);
+  const time = settings.telegram_notify_time || '09:00';
+  await telegramCall('sendMessage', { chat_id: chatId, text: settings.telegram_lang === 'en' ? `✅ R.E.N.T: Telegram is set up\nReminders about unpaid rent, meter readings and rent checks will be sent here every day at ${time}.`
+    : `✅ R.E.N.T：Telegram 通知設定成功\n之後每天 ${time} 會把欠租、抄表、收租檢查等提醒傳到這裡。` }, text(req.body?.token) || settings.telegram_bot_token);
   return { ok: true };
 }));
 // 找 Chat ID：使用者先在 Telegram 對機器人傳一則訊息，這裡列出最近跟機器人說過話的對象。
@@ -2660,26 +2671,34 @@ app.get('/api/settings/network-info', (req, res) => res.json({ ...platform.netwo
 
 // CSV exports. CSV is intentionally dependency-free and includes UTF-8 BOM for Excel.
 function csvEscape(value) { const s = value === null || value === undefined ? '' : String(value); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
-function sendCsv(res, filename, headers, rows) {
+// 英文介面下載的檔案（網址帶 lang=en）：欄名、狀態、類型這些系統的字換成英文，使用者輸入的內容照原樣。
+const CSV_WORDS = ['是否收電費', '繳費狀態', '狀態', '類型', '項目', '內容', '結算狀態', '記到支出', '房間狀態'];
+function sendCsv(req, res, [filename, englishName], headers, rows) {
+  if (req.query.lang === 'en') {
+    const en = english(), words = headers.map(head => CSV_WORDS.includes(head));
+    rows = rows.map(row => row.map((value, i) => (words[i] ? en.exact(value) : value)));
+    headers = headers.map(en.exact);
+    filename = englishName;
+  }
   const lines = [headers.map(csvEscape).join(',')];
   rows.forEach(row => lines.push(row.map(csvEscape).join(',')));
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(filename)}`);
   res.send(`\uFEFF${lines.join('\r\n')}`);
 }
-const exportReport = (res, type, query, title) => {
-  const report = reportData(type, query);
-  sendCsv(res, `${title(report)}_${report.ym}.csv`, report.columns, report.rows);
+const exportReport = (req, res, type, names) => {
+  const report = reportData(type, req.query);
+  sendCsv(req, res, names.map(name => `${name}_${report.ym}.csv`), report.columns, report.rows);
 };
-app.get('/api/export/billing', (req, res) => exportReport(res, 'monthly_billing', req.query, () => '每月報帳'));
-app.get('/api/export/accounts', (req, res) => exportReport(res, 'account_items', req.query, () => '收支明細'));
-app.get('/api/export/report', (req, res) => exportReport(res, req.query.type || 'monthly_billing', req.query, report => `報表_${report.type}`));
+app.get('/api/export/billing', (req, res) => exportReport(req, res, 'monthly_billing', ['每月報帳', 'monthly-bills']));
+app.get('/api/export/accounts', (req, res) => exportReport(req, res, 'account_items', ['收支明細', 'income-and-expenses']));
+app.get('/api/export/report', (req, res) => { const type = req.query.type || 'monthly_billing'; exportReport(req, res, type, [`報表_${type}`, `report_${type}`]); });
 app.get('/api/export/rooms', (req, res) => {
   const rows = listRows(ROOM_SELECT, [], 'p.name,r.name').map(room => decorateRoom(room)).map(x => [x.property_name, x.name, x.rent, x.current_tenant_name, x.phone, x.social_id, x.room_status_label, x.note]);
-  sendCsv(res, '房間清單.csv', ['房源', '房號', '月租金', '房客姓名', '電話', '社群帳號ID', '房間狀態', '備註'], rows);
+  sendCsv(req, res, ['房間清單.csv', 'rooms.csv'], ['房源', '房號', '月租金', '房客姓名', '電話', '社群帳號ID', '房間狀態', '備註'], rows);
 });
 app.get('/api/export/work-orders', (req, res) => {
-  sendCsv(res, '工務單.csv', REPORTS.work_orders.columns, listRows(ORDER_SELECT, [], `${ORDER_DAY} DESC, rr.id DESC`).map(serializeOrder).map(orderCells));
+  sendCsv(req, res, ['工務單.csv', 'work-orders.csv'], REPORTS.work_orders.columns, listRows(ORDER_SELECT, [], `${ORDER_DAY} DESC, rr.id DESC`).map(serializeOrder).map(orderCells));
 });
 
 // ---------------------------------------------------------------------------

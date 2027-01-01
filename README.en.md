@@ -10,7 +10,7 @@
 
 Manage rental rooms from your phone or computer: contracts, electricity meters, monthly bills, repairs and reminders.
 
-The interface is available in English and Traditional Chinese (switch it in Settings or on the sign-in page). The printed electricity notice, CSV files and Telegram messages are in Chinese. It follows how rooms are commonly let in Taiwan, such as meter readings every two months.
+The interface is available in English and Traditional Chinese (switch it in Settings or on the sign-in page). The printed electricity notice, CSV files and Telegram messages can be in either language too. It follows how rooms are commonly let in Taiwan, such as meter readings every two months.
 
 ## Free
 
