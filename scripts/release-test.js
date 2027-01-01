@@ -1,5 +1,5 @@
 // 發布檢查的測試：版本號、更新內容的累積、公開前的個資檢查。
-const { bump, nextRelease, problems, collect } = require('./release');
+const { bump, nextRelease, problems, collect, languageGaps } = require('./release');
 let checks = 0;
 const check = (ok, message) => { checks += 1; if (!ok) throw new Error(message); };
 
@@ -20,4 +20,10 @@ collect({ tenants: [{ id: 1, name: '測試甲', phone: '0900123456', note: '一�
 check(real.has('測試甲') && real.has('0900123456') && real.has('secret-token-value') && real.size === 3, `only private columns are collected: ${real.size}`);
 const hit = problems([{ name: 'a.js', text: 'x 測試甲 y' }], real);
 check(hit.length === 1 && !hit[0].includes('測試甲'), 'real data is reported without printing it');
+const both = nextRelease(nextRelease(release, '2.0.0', '2026-01-03', ['甲'], ['A']), '2.0.1', '2026-01-04', ['乙'], ['B']);
+check(both.notes_en[0] === 'B' && both.older[0].notes_en[0] === 'A' && both.older[0].notes[0] === '甲', 'English notes are kept with the Chinese ones');
+const pairs = [['README.md', '## a\n<img src="x.png">'], ['README.en.md', '## a\n<img src="x%20English.png">'], ['docs/m.zh-TW.md', '## a'], ['docs/m.md', '## a'], ['x.png', ''], ['x English.png', '']].map(([name, text]) => ({ name, text }));
+check(languageGaps(pairs).length === 0, 'complete pairs pass');
+for (const { name } of pairs) check(languageGaps(pairs.filter(f => f.name !== name)).length > 0, `a missing language is reported: ${name}`);
+check(languageGaps(pairs.map(f => (f.name === 'docs/m.md' ? { ...f, text: '' } : f))).length === 1 && languageGaps(pairs.map(f => (f.name === 'README.en.md' ? { ...f, text: '## a' } : f))).length === 1, 'a missing section or picture is reported');
 console.log(`release ok: ${checks} checks`);

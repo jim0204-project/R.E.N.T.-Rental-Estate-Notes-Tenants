@@ -25,7 +25,7 @@ The interface is available in English and Traditional Chinese (switch it in Sett
 - Backup files can be encrypted with a password, and you can download all your data at any time.
 - You decide whether to update. The app lists what changed, and nothing is installed until you agree.
 
-**[Set up your own copy](docs/self-hosting.md)**
+**[Set up your own copy](docs/self-hosting.md)** | [User manual](docs/manual.md)
 
 ## What it does
 
@@ -69,10 +69,10 @@ npm run cloud:dev        # cloud version on this computer; put APP_PASSWORD=... 
 npm run lint
 npm test                 # local version
 npm run test:cloud       # the same tests against the cloud version
-npm run release -- "What changed"
+npm run release -- "What changed, in Chinese" --en "What changed, in English"
 ```
 
-`npm run release` runs every test and checks all files for private data. Only if everything passes does it raise the version, commit and push. Other people's copies wait until their owners choose to update.
+`npm run release` runs every test and checks all files for private data. It also checks that the documents and pictures exist in both languages, and redraws the introduction pictures. Only if everything passes does it raise the version, commit and push. Other people's copies wait until their owners choose to update.
 
 | Folder | Contents |
 | --- | --- |
@@ -82,6 +82,6 @@ npm run release -- "What changed"
 | `public/` | Desktop, phone and owner pages |
 | `scripts/` | Installer helpers, background backup, tests and release |
 
-More detail, in Chinese: [user manual](docs/manual.zh-TW.md).
+More detail: [user manual](docs/manual.md).
 
 Text recognition uses [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0).

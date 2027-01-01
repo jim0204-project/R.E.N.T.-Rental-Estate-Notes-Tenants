@@ -68,10 +68,10 @@ npm run cloud:dev        # 在這台電腦模擬雲端版；先在 .dev.vars 寫
 npm run lint
 npm test                 # 測試本機版
 npm run test:cloud       # 同一套測試跑在雲端版
-npm run release -- "這版改了什麼"
+npm run release -- "這版改了什麼" --en "What changed"
 ```
 
-`npm run release` 會跑完全部測試，並檢查每個檔案有沒有個資。全部通過才會提高版本號、提交並推送。別人的網站要等他自己按更新才會換版。
+`npm run release` 會跑完全部測試，並檢查每個檔案有沒有個資、說明和圖片是不是中英文都有，再重做介紹圖。全部通過才會提高版本號、提交並推送。別人的網站要等他自己按更新才會換版。
 
 | 資料夾 | 內容 |
 | --- | --- |

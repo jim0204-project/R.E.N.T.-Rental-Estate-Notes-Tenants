@@ -1,5 +1,7 @@
 # R.E.N.T 使用手冊
 
+繁體中文 | [English](manual.md)
+
 架設方式見[架設自己的 R.E.N.T](self-hosting.zh-TW.md)。
 
 ## 平常怎麼用（電腦版）

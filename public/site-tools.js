@@ -33,7 +33,7 @@ window.SiteTools = (() => {
     const latest = await quiet(RELEASE_URL, { cache: 'no-cache', credentials: 'omit', referrerPolicy: 'no-referrer' });
     return latest && /^\d+\.\d+\.\d+$/.test(latest.version) ? latest : null;
   }
-  const notesSince = (latest, version) => [latest, ...(latest.older || [])].filter(r => newer(r.version, version)).flatMap(r => r.notes || []);
+  const notesSince = (latest, version) => [latest, ...(latest.older || [])].filter(r => newer(r.version, version)).flatMap(r => (T.lang === 'en' && r.notes_en) || r.notes || []);
   const notesHtml = notes => `<ul>${notes.slice(0, 12).map(n => `<li>${esc(n)}</li>`).join('')}</ul>${notes.length > 12 ? T`<p>還有 ${notes.length - 12} 項</p>` : ''}`;
   const requestUpdate = version => fetch('/api/update', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ version }) }).then(async r => { const data = await r.json().catch(() => ({})); if (!r.ok) throw new Error(T.server(data.error) || T('沒有送出，請再試一次')); return data; });
   const waitingHtml = state => T`已排入更新，通常 15 分鐘到 1 小時內裝好，期間照常使用。想馬上更新，可以到<a href="${esc(state.page)}" target="_blank" rel="noopener">你的 GitHub Actions</a> 按 Run workflow。`;

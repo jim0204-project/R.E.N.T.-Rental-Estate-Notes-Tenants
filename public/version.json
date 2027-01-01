@@ -1,15 +1,31 @@
 {
-  "version": "1.1.1",
+  "version": "1.1.2",
   "date": "2027-01-01",
   "notes": [
-    "修正：電費先抄好、還沒到繳租日就退租時，最後一期電費沒有記到帳單和收支"
+    "英文介面的更新通知改成顯示英文；使用手冊新增英文版"
+  ],
+  "notes_en": [
+    "Update notices are shown in English when the interface is in English; the user manual is now available in English"
   ],
   "older": [
+    {
+      "version": "1.1.1",
+      "date": "2027-01-01",
+      "notes": [
+        "修正：電費先抄好、還沒到繳租日就退租時，最後一期電費沒有記到帳單和收支"
+      ],
+      "notes_en": [
+        "Fixed: when a tenant moved out before the due day and the meter had already been read, the last electricity charge was missing from the bill and the income records"
+      ]
+    },
     {
       "version": "1.1.0",
       "date": "2026-12-31",
       "notes": [
         "新增英文介面：在「設定」選擇語言，每台裝置各自記住"
+      ],
+      "notes_en": [
+        "New English interface: choose the language in Settings; each device remembers its own"
       ]
     },
     {
@@ -17,6 +33,9 @@
       "date": "2026-12-30",
       "notes": [
         "第一個公開版本"
+      ],
+      "notes_en": [
+        "First public version"
       ]
     }
   ]
