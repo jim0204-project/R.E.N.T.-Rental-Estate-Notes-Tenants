@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>R.E.N.T 介紹圖</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { width: 1080px; font-family: "Noto Sans TC", "Microsoft JhengHei UI", "Microsoft JhengHei", sans-serif; color: #10201f; background: #fbf6ec; -webkit-font-smoothing: antialiased; }
+  .hero { position: relative; overflow: hidden; padding: 60px 50px 76px; text-align: center; color: #fff; background: radial-gradient(900px 700px at 85% -10%, #1c9a8e 0%, rgba(28, 154, 142, 0) 70%), linear-gradient(180deg, #0d615b 0%, #083f3c 100%); }
+  .brand { display: flex; align-items: center; justify-content: center; gap: 18px; font-size: 34px; font-weight: 800; letter-spacing: 3px; }
+  .brand img { width: 76px; height: 76px; border-radius: 20px; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); }
+  .brand small { display: block; font-size: 19px; font-weight: 500; letter-spacing: 1px; opacity: .8; text-align: left; }
+  h1 { margin: 40px 0 16px; font-size: 92px; line-height: 1.16; font-weight: 900; letter-spacing: 3px; }
+  h1 em { font-style: normal; color: #ffd84d; }
+  .sub { margin: 0; font-size: 33px; font-weight: 500; opacity: .93; }
+  .badges { display: flex; justify-content: center; gap: 16px; margin: 40px 0 50px; }
+  .badge { padding: 15px 28px; border-radius: 999px; background: #ffd84d; color: #2b2300; font-size: 32px; font-weight: 900; white-space: nowrap; box-shadow: 0 10px 24px rgba(0, 0, 0, .28); }
+  .phones { display: flex; justify-content: center; align-items: flex-end; gap: 24px; }
+  .phone-box { display: grid; gap: 16px; justify-items: center; }
+  .tag { padding: 8px 20px; border-radius: 999px; background: rgba(255, 255, 255, .16); border: 1.5px solid rgba(255, 255, 255, .4); font-size: 25px; font-weight: 700; white-space: nowrap; }
+  .phone { width: 294px; border: 9px solid #0a1413; border-radius: 44px; overflow: hidden; background: #0a1413; box-shadow: 0 30px 60px rgba(0, 0, 0, .5); }
+  .phone img { display: block; width: 100%; }
+  .phone.big { width: 338px; }
+
+  section { padding: 68px 50px; }
+  .over { margin: 0 0 8px; font-size: 27px; font-weight: 800; color: #0f766e; letter-spacing: 4px; }
+  h2 { margin: 0 0 38px; font-size: 60px; line-height: 1.2; font-weight: 900; letter-spacing: 1px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .card { display: flex; gap: 22px; align-items: flex-start; padding: 28px 26px; border-radius: 28px; background: #fff; box-shadow: 0 6px 20px rgba(16, 60, 56, .08); }
+  .icon { flex: 0 0 78px; height: 78px; display: grid; place-items: center; border-radius: 22px; background: #dff3ef; font-size: 42px; }
+  .card b { display: block; font-size: 35px; font-weight: 900; line-height: 1.25; }
+  .card span { display: block; margin-top: 8px; font-size: 26px; line-height: 1.45; color: #47595a; }
+
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding-top: 0; }
+  .show { border-radius: 30px; overflow: hidden; background: #fff; box-shadow: 0 6px 20px rgba(16, 60, 56, .08); }
+  .stage { position: relative; height: 440px; overflow: hidden; background: linear-gradient(160deg, #cfeee8, #e9f6f3); }
+  .sheet { position: absolute; width: 270px; border-radius: 6px; box-shadow: 0 14px 30px rgba(0, 0, 0, .28); }
+  .sheet.a { left: 34px; top: 46px; transform: rotate(-5deg); }
+  .sheet.b { right: 30px; top: 70px; transform: rotate(4deg); }
+  .stage .phone { position: absolute; left: 50%; top: 40px; width: 300px; transform: translateX(-50%); }
+  .show div.text { padding: 28px 30px 34px; }
+  .show h3 { margin: 0 0 12px; font-size: 41px; font-weight: 900; }
+  .show p { margin: 0; font-size: 27px; line-height: 1.55; color: #47595a; }
+  .show p b { color: #0f766e; }
+
+  .free { color: #fff; background: linear-gradient(180deg, #0d615b, #083f3c); }
+  .free .over { color: #ffd84d; }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .point { padding: 30px 16px 32px; border-radius: 26px; background: rgba(255, 255, 255, .1); border: 1.5px solid rgba(255, 255, 255, .22); text-align: center; }
+  .point i { display: block; font-style: normal; font-size: 70px; font-weight: 900; line-height: 1.1; color: #ffd84d; }
+  .point b { display: block; margin: 12px 0 10px; font-size: 33px; font-weight: 900; }
+  .point span { display: block; font-size: 25px; line-height: 1.5; opacity: .9; }
+  .small { margin: 34px 0 0; font-size: 23px; line-height: 1.6; opacity: .75; text-align: center; }
+  footer { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 30px; background: #062f2d; color: #fff; font-size: 27px; font-weight: 800; letter-spacing: 2px; }
+  footer img { width: 50px; height: 50px; border-radius: 13px; }
+  footer span { font-weight: 400; opacity: .7; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+  <div class="hero">
+    <div class="brand"><img src="../../public/icon-512.png" alt=""><div>R.E.N.T 套房管理系統<small>Rental Estate, Notes &amp; Tenants</small></div></div>
+    <h1>一支手機<br>管好<em>每一間套房</em></h1>
+    <p class="sub">收租、抄電表、對帳、公告單、維修，一次搞定</p>
+    <div class="badges"><span class="badge">💰 完全免費</span><span class="badge">📱 手機就能做所有操作</span><span class="badge">🌐 免安裝 App</span></div>
+    <div class="phones">
+      <div class="phone-box"><span class="tag">抄表：輸入度數就算好</span><div class="phone"><img src="shots/meter-zh.png" alt=""></div></div>
+      <div class="phone-box"><span class="tag">首頁：今天該做什麼</span><div class="phone big"><img src="shots/home-zh.png" alt=""></div></div>
+      <div class="phone-box"><span class="tag">對帳：誰繳了一眼看完</span><div class="phone"><img src="shots/billing-zh.png" alt=""></div></div>
+    </div>
+  </div>
+
+  <section>
+    <p class="over">功能</p>
+    <h2>房東每個月要做的事，都在裡面</h2>
+    <div class="grid">
+      <div class="card"><div class="icon">🏠</div><div><b>房間與合約</b><span>入住、續約、退租結算<br>押金和電費自動算好</span></div></div>
+      <div class="card"><div class="icon">⚡</div><div><b>電費抄表</b><span>輸入本期度數<br>用電和金額馬上算出來</span></div></div>
+      <div class="card"><div class="icon">💰</div><div><b>每月對帳</b><span>誰繳了、誰沒繳一目了然<br>可用轉帳截圖核對</span></div></div>
+      <div class="card"><div class="icon">⏰</div><div><b>待辦提醒</b><span>沒繳、快到期、該抄表了<br>首頁直接提醒</span></div></div>
+      <div class="card"><div class="icon">🛠️</div><div><b>工務單</b><span>維修、清潔先登記<br>做完補費用，自動記支出</span></div></div>
+      <div class="card"><div class="icon">📊</div><div><b>收支與報表</b><span>每月收入、支出、淨額<br>各種明細可匯出</span></div></div>
+      <div class="card"><div class="icon">🔔</div><div><b>Telegram 通知</b><span>每天固定時間<br>欠租、到期提醒傳到手機</span></div></div>
+      <div class="card"><div class="icon">🌗</div><div><b>手機、電腦都能用</b><span>同一個網址都能開<br>中英文、深淺色可切換</span></div></div>
+    </div>
+  </section>
+
+  <section class="duo">
+    <div class="show">
+      <div class="stage"><img class="sheet a" src="shots/notice-classic.png" alt=""><img class="sheet b" src="shots/notice-blue.png" alt=""></div>
+      <div class="text"><h3>電費公告單一鍵產生</h3><p>抄完表就有一張 A4 公告。<br><b>10 種樣式</b>、欄位自己選，<br>可列印，也可<b>存成圖片</b>傳 LINE。</p></div>
+    </div>
+    <div class="show">
+      <div class="stage"><div class="phone"><img src="shots/landlord-zh.png" alt=""></div></div>
+      <div class="text"><h3>房東模式：只看結果</h3><p>出租率、收款進度、誰還沒繳，<br>一頁看完。<b>只能看、不能改</b>，<br>交給長輩用也不怕按錯。</p></div>
+    </div>
+  </section>
+
+  <section class="free">
+    <p class="over">為什麼免費</p>
+    <h2>不用月費，資料還是自己的</h2>
+    <div class="three">
+      <div class="point"><i>$0</i><b>沒有月費</b><span>Cloudflare 免費方案<br>不用租主機、不用月費<br>幾百間房也在額度內</span></div>
+      <div class="point"><i>🔒</i><b>資料各自獨立</b><span>每位房東各有帳號密碼<br>別人看不到<br>隨時可以下載備份</span></div>
+      <div class="point"><i>☁️</i><b>不用開電腦</b><span>系統在雲端全天運作<br>開網址輸入密碼就能用<br>還能加到手機桌面</span></div>
+    </div>
+    <p class="small">＊第一次架設需要免費的 Cloudflare 和 GitHub 帳號，之後只要用手機。</p>
+  </section>
+  <footer><img src="../../public/icon-512.png" alt="">R.E.N.T 套房管理系統 <span>Rental Estate, Notes &amp; Tenants</span></footer>
+</body>
+</html>

@@ -779,6 +779,12 @@ async function main() {
   check((await request(`/api/accounts?room_id=${se1.id}`)).find(x => x.category === '退租押金').amount === seRefund, 'the refund should be recorded as paid out');
   const seBills = (await request(`/api/rooms/${se1.id}`)).billings;
   check(seBills.every(bill => bill.unpaid_amount === 0) && seBills.find(bill => bill.ym === seNextYm).due_amount === 30 * seRate, 'nothing should stay unpaid after settling, and the next period only has the electricity');
+  // 用電期第一天就退租（還沒到那個月的繳租日）：已經抄的電費還是他的。不管哪一天跑測試都會測到。
+  const seFirst = `${shiftYm(seNextYm, -2)}-01`, se1b = await seIn('SE-1B', { start_date: `${shiftYm(seNextYm, -7)}-15` });
+  await request('/api/meter-entry', { method: 'POST', body: { ym: seNextYm, reading_date: seFirst, entries: [{ room_id: se1b.id, prev_reading: 100, curr_reading: 130, reading_date: seFirst }] } });
+  await request('/api/move-outs', { method: 'POST', body: { lease_id: se1b.lease_id, move_out_date: seFirst, unpaid_rent: (await sePreview(se1b.id, seFirst)).unpaid_total, settle: true, waive_unpaid: true } });
+  const seFirstBill = (await request(`/api/rooms/${se1b.id}`)).billings.find(bill => bill.ym === seNextYm);
+  check(seFirstBill?.due_amount === 30 * seRate && seFirstBill.paid_amount === 30 * seRate && seFirstBill.unpaid_amount === 0, `electricity read before moving out on the first day of a period stays on that tenant's bill: ${JSON.stringify(seFirstBill)}`);
   await request(`/api/rooms/${se1.id}/contract`, { method: 'PUT', body: { tenant_name: '接著住', start_date: today, end_date: addDays(today, 300), monthly_rent: 6000 } });
   const seNew = (await request(`/api/meter-entry?ym=${shiftYm(seNextYm, 2)}&property_id=${property.id}`)).rows.find(row => row.room_id === se1.id);
   check(seNew.prev_reading === 150 && seNew.prev_source === 'move_out', `the next tenant should start from the move-out reading: ${JSON.stringify(seNew)}`);
@@ -902,7 +908,8 @@ async function main() {
   };
   const seOne = await seCase('SE-4', `${thisYm}-01`, [thisYm], { items: [{ type: 'give', label: '補貼', amount: 1500 }] });
   check(seOne[0] === 6500 && seOne[1] === 5500, `rent taken from the deposit must be income once: ${seOne}`);
-  const seTwo = await seCase('SE-5', `${shiftYm(thisYm, -1)}-01`, [shiftYm(thisYm, -1), thisYm], {});
+  const seFrom = today.endsWith('-01') ? -2 : -1;   // 1 日退租的話，當月那一期還沒開始，不收
+  const seTwo = await seCase('SE-5', `${shiftYm(thisYm, seFrom)}-01`, [shiftYm(thisYm, seFrom), shiftYm(thisYm, seFrom + 1)], {});
   check(seTwo[0] === -1000 && seTwo[1] === 13000, `the same when the tenant pays extra: ${seTwo}`);
   await expectFailure('/api/move-outs', { method: 'POST', body: { lease_id: (await seIn('SE-3')).lease_id, items: [{ label: '錯', amount: -5 }] } }, 400);
 

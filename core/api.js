@@ -292,13 +292,18 @@ function monthLeases(roomId, ym) {
   }
   return owners;
 }
+// ym 這一期用電的那兩個月裡才搬走、但還沒到繳租日所以沒有月帳單的房客（例如 1/1 退租，3 月收的 1–2 月用電已經先抄了）。
+function leaseEndedInPeriod(roomId, ym) {
+  const lease = db.prepare(`SELECT * FROM leases WHERE room_id=? AND status<>'cancelled' AND start_date<=? ORDER BY start_date DESC, id DESC LIMIT 1`).get(roomId, monthEnd(shiftYm(ym, -1)));
+  return lease && leaseEffectiveEnd(lease) >= `${shiftYm(ym, -2)}-01` ? lease : null;
+}
 // ym 這一期的電表／水表算誰的；沒有人該付（空房）就是 null。這一期用的是前兩個月的電，所以要看抄表當天是誰住：
 // 抄表時舊房客還沒搬走 → 舊房客的；舊房客搬走、新房客已經住進來才抄 → 新房客的；
 // 中間空著的時候抄 → 只留度數當下一位的上期，不算任何人的（搬走那位的最後一期電費在退租結算時收）。
 function meterLeaseFor(roomId, ym, known = {}) {
   const leases = known.leases || monthLeases(roomId, ym);
   if (leases[0] && leases[0].start_date <= monthEnd(shiftYm(ym, -1))) return leases[0];
-  const previous = leases[1] || leaseForMonth(roomId, shiftYm(ym, -1)) || leaseForMonth(roomId, shiftYm(ym, -2));
+  const previous = leases[1] || leaseForMonth(roomId, shiftYm(ym, -1)) || leaseForMonth(roomId, shiftYm(ym, -2)) || leaseEndedInPeriod(roomId, ym);
   if (leases[0] && previous?.tenant_id === leases[0].tenant_id) return leases[0];
   if (previous && isOpenLease(previous)) return previous;
   const reading = known.reading !== undefined ? known.reading : db.prepare('SELECT curr_reading, water_curr_reading, reading_date FROM electricity_readings WHERE room_id=? AND ym=?').get(roomId, ym);
