@@ -12,6 +12,7 @@
 
 ## 免費
 
+- 開放原始碼，採用 [MIT 授權](LICENSE)。
 - 不收費、沒有月費，也沒有要另外付錢才能用的功能。
 - 用 Cloudflare 和 GitHub 的免費方案就能運作，附網址，不用買主機，家裡的電腦也不用開著。
 - Cloudflare 的免費額度估計可以用到約 2,000 間房（[怎麼算的](docs/manual.zh-TW.md#免費額度可以用到幾間房)）。超過當天額度只會暫停到隔天早上 8 點，不會自動收費。
@@ -81,4 +82,8 @@ npm run release -- "這版改了什麼" --en "What changed"
 | `public/` | 電腦、手機與房東模式的畫面 |
 | `scripts/` | 安裝輔助、背景備份、測試與發布 |
 
-照片文字辨識使用 [Tesseract.js](https://github.com/naptha/tesseract.js)（Apache-2.0）。
+## 授權
+
+[MIT 授權](LICENSE)：可以自由使用、修改、散布，商業用途也可以，只要保留授權聲明。軟體依現況提供，不附任何保證。
+
+照片文字辨識使用 [Tesseract.js](https://github.com/naptha/tesseract.js)，採用 [Apache-2.0](public/vendor/tesseract/LICENSE) 授權。

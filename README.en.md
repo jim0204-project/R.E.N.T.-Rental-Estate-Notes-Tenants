@@ -14,6 +14,7 @@ The interface is available in English and Traditional Chinese (switch it in Sett
 
 ## Free
 
+- Open source under the [MIT License](LICENSE).
 - No charge, no monthly fee and no paid features.
 - It runs on the free plans of Cloudflare and GitHub, web address included. There is no server to buy and nothing to keep switched on at home.
 - Cloudflare's free allowance is estimated to cover about 2,000 rooms. If a day's allowance runs out, the site pauses until it resets at 00:00 UTC; you are not charged.
@@ -84,4 +85,8 @@ npm run release -- "What changed, in Chinese" --en "What changed, in English"
 
 More detail: [user manual](docs/manual.md).
 
-Text recognition uses [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0).
+## License
+
+[MIT](LICENSE): you may use, change and share it, including commercially, as long as you keep the license notice. It is provided as is, without warranty.
+
+Text recognition uses [Tesseract.js](https://github.com/naptha/tesseract.js), licensed under [Apache-2.0](public/vendor/tesseract/LICENSE).
